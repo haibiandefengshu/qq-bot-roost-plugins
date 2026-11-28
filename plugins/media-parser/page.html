@@ -5,31 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>流媒体聚合解析管理</title>
 <style>
-:root{color-scheme:light dark;--bg:#f5f7fa;--card:#fff;--ink:#172536;--muted:#667789;--line:#dce3e9;--accent:#096b64;--danger:#ae3944;--soft:#eaf6f2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:25px;line-height:1.3;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:4px 0 10px}p{margin:6px 0 14px}.muted,small{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.badge{font-size:12px;background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.wide{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{padding:12px;background:var(--bg);border-radius:8px}.metric strong{display:block;font-size:23px}.metric small{display:block}.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.actions{margin-top:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card);color:var(--ink)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.danger{color:var(--danger)}button:disabled{opacity:.5;cursor:wait}input[type=text],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px}input[type=checkbox]{accent-color:var(--accent);margin-right:8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.fields label{display:block}.fields label>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.toggle{display:flex!important;align-items:center;min-height:30px}.toggle span{display:inline!important;color:var(--ink)!important;font-size:14px!important}.full{grid-column:1/-1}textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}.preview-input{font-family:inherit;font-size:14px;min-height:76px}.notice{border-left:3px solid #d5a44a;background:var(--bg);padding:10px 13px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.error{color:var(--danger)}.success{color:var(--accent)}#feedback{position:sticky;top:0;z-index:2;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;margin-bottom:14px;display:none}.platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.platform{display:flex;flex-direction:column;gap:4px}.platform label{font-size:13px}.platform small{font-size:11px}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top}th{color:var(--muted);font-weight:500}td.url{min-width:160px;max-width:360px;overflow-wrap:anywhere}.status-line{white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:12px/1.6 ui-monospace,Consolas,monospace}details{margin-top:12px}summary{cursor:pointer;color:var(--accent)}#preview-result .item{padding:8px 10px;background:var(--bg);border-radius:6px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:12px ui-monospace,Consolas,monospace}hr{border:0;border-top:1px solid var(--line);margin:16px 0}[hidden]{display:none!important}
+:root{--card:var(--panel,#fffdfb);--ink:var(--text,#251d19);--line:var(--border,#e2dbd4);--accent:var(--primary,#af5504);--danger:var(--err,#b3382c);--surface:var(--panel-2,#f6f2ed);--soft:var(--panel-2,#f6f2ed)}
+*{box-sizing:border-box}html,body{background:transparent}body{margin:0;padding:0;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:25px;line-height:1.3;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:4px 0 10px}p{margin:6px 0 14px}.muted,small{color:var(--muted,#787069)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.badge{font-size:12px;background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.wide{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{padding:12px;background:var(--surface);border-radius:8px}.metric strong{display:block;font-size:23px}.metric small{display:block}.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.actions{margin-top:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card);color:var(--ink)}button.primary{background:var(--soft);color:var(--ink);border-color:var(--accent)}button.danger{color:var(--danger)}button:disabled{opacity:.5;cursor:wait}input[type=text],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px}input[type=checkbox]{accent-color:var(--accent);margin-right:8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.fields label{display:block}.fields label>span{display:block;font-size:12px;color:var(--muted,#787069);margin-bottom:4px}.toggle{display:flex!important;align-items:center;min-height:30px}.toggle span{display:inline!important;color:var(--ink)!important;font-size:14px!important}.full{grid-column:1/-1}textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}.preview-input{font-family:inherit;font-size:14px;min-height:76px}.notice{border-left:3px solid var(--warn,#a56300);background:var(--surface);padding:10px 13px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.error{color:var(--danger)}.success{color:var(--accent)}#feedback{position:sticky;top:0;z-index:2;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;margin-bottom:14px;display:none}.platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.platform{display:flex;flex-direction:column;gap:4px}.platform label{font-size:13px}.platform small{font-size:11px}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top}th{color:var(--muted,#787069);font-weight:500}td.url{min-width:160px;max-width:360px;overflow-wrap:anywhere}.status-line{white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:12px/1.6 ui-monospace,Consolas,monospace}details{margin-top:12px}summary{cursor:pointer;color:var(--accent)}#preview-result .item{padding:8px 10px;background:var(--surface);border-radius:6px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:12px ui-monospace,Consolas,monospace}hr{border:0;border-top:1px solid var(--line);margin:16px 0}[hidden]{display:none!important}
 .section{padding:0;overflow:hidden}
 .section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:2px}
 .section>summary::-webkit-details-marker{display:none}
 .section>summary::before{content:'▸';color:var(--accent);font-size:13px;flex:0 0 auto}
 .section[open]>summary::before{content:'▾'}
 .section>summary .summary-title{flex:1 1 auto;min-width:0}
-.section>summary .summary-note{flex:0 1 auto;font-weight:400;font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere}.section>summary .badge{color:var(--accent)}
+.section>summary .summary-note{flex:0 1 auto;font-weight:400;font-size:12px;color:var(--muted,#787069);text-align:right;overflow-wrap:anywhere}.section>summary .badge{color:var(--accent)}
 .section-body{padding:0 20px 20px}
 .dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .provider-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
-.provider-bar select{max-width:280px}
+.provider-bar select{max-width:280px}select,option{background:var(--panel,#fffdfb);color:var(--text,#251d19)}
 #dm-qr img{max-width:100%;width:220px;height:auto}
 .shortcut{white-space:nowrap}
 @media(max-width:850px){.platforms{grid-template-columns:repeat(3,minmax(0,1fr))}.grid,.dm-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){main{padding:14px}.top{align-items:flex-start;flex-direction:column}.fields,.dm-grid{grid-template-columns:1fr}.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}.section>summary{padding:14px 15px}.section-body{padding:0 15px 16px}.section>summary{flex-wrap:wrap}.section>summary .summary-note{text-align:left}}
-@media(prefers-color-scheme:dark){:root{--bg:#121a23;--card:#192530;--ink:#e3ebf2;--muted:#9db0bf;--line:#304454;--accent:#67d4c1;--danger:#ff95a0;--soft:#193f3b}button.primary{color:#102925}}
+@supports(background:color-mix(in srgb,white,transparent)){:root{--card:color-mix(in srgb,var(--panel,#fffdfb) 86%,transparent);--surface:color-mix(in srgb,var(--panel-2,#f6f2ed) 80%,transparent);--soft:color-mix(in srgb,var(--primary,#af5504) 14%,var(--panel,#fffdfb) 86%)}}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div><h1>流媒体聚合解析</h1><div class="muted">分享链接 → 本机解析 → 当前会话有序投递</div></div>
-    <div class="row"><button id="shortcut-access" class="shortcut" type="button">平台接入</button><span class="badge">Roost 原生插件 · v0.4.2</span></div>
+    <div class="row"><button id="shortcut-access" class="shortcut" type="button">平台接入</button><span class="badge">Roost 原生插件 · v0.4.3</span></div>
   </div>
   <div id="feedback" role="status"></div>
 
@@ -55,8 +55,8 @@
   <details class="card section" id="dm-card">
     <summary id="access-summary"><span class="summary-title">平台接入与私信提醒</span><span id="dm-badge" class="badge summary-note">读取中</span><span id="access-summary-status" class="summary-note">读取中</span></summary>
     <div class="section-body">
-      <p class="muted">B站私信提醒保留原有扫码、Cookie、接收目标和投递；小黑盒提供原生私信接入，默认关闭，只有你显式保存启用后才会读取。切换平台只改变当前管理视图，不启停监听、不退出登录、不重建基线，也不改变另一个平台。</p>
-      <div class="notice" id="dm-native-note">读取可能影响未读状态，完整分页与恢复待实测。请勿把页面状态当作“全部私信已同步”。</div>
+      <p class="muted">支持B站与小黑盒私信提醒，登录后可启用，并选择接收目标。两个平台的能力、检查、冷却和接收设置相互独立；切换平台只改变当前管理视图，不启停监听、不退出登录、不重建基线。</p>
+      <div class="muted" id="dm-native-note">首次启用会建立历史基线，只提醒之后的新私信；读取可能影响未读状态。请勿把页面状态当作“全部私信已同步”。</div>
       <div class="provider-bar">
         <label for="dm-provider-select"><strong>接入平台</strong></label>
         <select id="dm-provider-select" aria-label="接入平台"></select>
@@ -625,8 +625,8 @@ function renderProviderChrome() {
   const reason = unavailableReason(selectedProviderId);
   const privateOk = supportsPrivate(selectedProviderId);
   const capabilityText = privateOk
-    ? (caps.verified ? '私信能力已验证' : '私信能力未就绪')
-    : '私信能力不可用';
+    ? (caps.verified ? '私信提醒可用' : '私信提醒未就绪')
+    : '私信提醒不可用';
   $('dm-provider-capability').textContent = info.label + ' · ' + capabilityText;
   syncAcceptanceVisibility();
   const unavailable = $('dm-provider-unavailable');

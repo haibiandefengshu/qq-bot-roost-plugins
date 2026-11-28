@@ -16,7 +16,7 @@ import {
 import { createPrivateMessageRequestPolicy } from './private-message-request-policy.js';
 import { ACCEPTANCE_EVENTS } from './dm-acceptance.js';
 
-export const VERSION = '0.4.2';
+export const VERSION = '0.4.3';
 
 export function engineStatus(engine) {
   const status = typeof engine?.status === 'function' ? engine.status() : engine?.status;
@@ -865,7 +865,7 @@ function xhhStatusText(status) {
     `待发送 ${status.queue?.unfinished || 0}；待核对 ${status.queue?.pending || 0}；未知 ${status.queue?.unknown || 0}`,
     `发现：${status.discovery?.phase || 'idle'}${status.discovery?.gap ? '；存在缺口' : ''}；上次成功：${formatTime(status.lastSuccessAt)}`,
     status.moduleError ? status.moduleError : '',
-    '读取可能影响未读状态；完整分页与恢复待实测，不能据此宣称全部私信已同步。',
+    '按当前可发现范围同步；读取可能影响未读状态，存在缺口时会保留状态提示。',
   ].filter(Boolean);
   return lines.join('\n');
 }
@@ -1651,7 +1651,7 @@ function makeRuntime(ctx, state, {
       `${prefix}解析 私信 B站 绑定｜登录｜状态｜开｜关｜检查｜测试｜恢复｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
       `${prefix}解析 私信 小黑盒 登录｜状态｜检查｜开｜关｜测试｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
       '首次启用会建立历史基线，不会批量转发旧未读；主动私聊受限时可使用「领取」。',
-      '小黑盒读取可能影响未读状态；完整分页与恢复待实测，不能据此宣称全部私信已同步。',
+      '小黑盒按当前可发现范围同步；读取可能影响未读状态，存在缺口时会保留状态提示。',
     ].join('\n');
     const reply = (text) => runtime.isActive() ? msg?.reply?.(text) : undefined;
     const stillOwner = async () => {
@@ -1695,7 +1695,7 @@ function makeRuntime(ctx, state, {
             '小黑盒私信提醒（默认关闭）',
             `${prefix}解析 私信 小黑盒 登录｜状态｜检查｜开｜关｜测试｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
             `未绑定接收目标时请先发送 ${prefix}解析 私信 绑定；命令仍只在机器人主人普通 QQ 私聊中可用。`,
-            '读取可能影响未读状态；完整分页与恢复待实测，不能据此宣称全部私信已同步。',
+            '读取可能影响未读状态；按当前可发现范围同步，存在缺口时会保留状态提示。',
           ].join('\n'));
         }
         if (sub === '状态') {
@@ -1722,7 +1722,7 @@ function makeRuntime(ctx, state, {
           if (!runtime.isActive()) return undefined;
           if (!(await stillOwner())) return undefined;
           return reply(enabled
-            ? '已按你的显式选择启用小黑盒私信提醒。首次启用建立历史窗口基线，历史未读不会批量转发；读取可能影响未读状态，完整分页与恢复待实测。'
+            ? '已按你的显式选择启用小黑盒私信提醒。首次启用建立历史窗口基线，只提醒之后的新私信；读取可能影响未读状态，按当前可发现范围同步。'
             : '已暂停小黑盒私信抓取和自动投递；登录、绑定与进度保留。');
         }
         if (sub === '检查') {
@@ -2186,7 +2186,7 @@ export function createPlugin({
   return {
     id: 'media-parser',
     name: '流媒体聚合解析',
-    version: '0.4.2',
+    version: '0.4.3',
     description: '自动解析分享链接，可选 B 站与小黑盒私信提醒；默认不调用模型',
     shortDesc: '31 个平台入口，可选 B 站与小黑盒私信提醒',
     frameworkVersion: '>=1.1.5',

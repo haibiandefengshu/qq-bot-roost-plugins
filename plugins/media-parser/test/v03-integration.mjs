@@ -342,8 +342,8 @@ test('fixed provider registry keeps two ids, fixed aliases, and honest capabilit
 
 test('plugin/package version and 300s default with 180..3600 validation', async () => {
   const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(VERSION, '0.4.2');
-  assert.equal(pkg.version, '0.4.2');
+  assert.equal(VERSION, '0.4.3');
+  assert.equal(pkg.version, '0.4.3');
   assert.equal(DEFAULTS.biliDmPollSeconds, 300);
   assert.equal(DEFAULTS.xiaoheiheDmPollSeconds, 300);
   assert.equal(DEFAULTS.xiaoheiheDmEnabled, false);

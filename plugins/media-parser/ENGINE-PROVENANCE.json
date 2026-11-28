@@ -1,12 +1,760 @@
 {
-  "pluginVersion": "0.4.2",
+  "schemaVersion": 1,
+  "pluginVersion": "0.4.3",
   "engineProtocolVersion": "0.1.0",
   "originalArchiveSha256": "d75f10eba41d3c202696d3da7c5c5efce1135b39401fd4cf170075e37bba9c05",
-  "originalArchiveUnchanged": true,
-  "engineTreeUnchanged": true,
-  "engineFilesVerified": 124,
-  "originalVendorFilesVerified": 108,
-  "baselineInstalledVersion": "0.4.1",
-  "baselineManifest": "media-parser-xhh-login-20261128/delivery/files-sha256.json",
-  "engineIntegrityReview": "engine-integrity-review.json"
+  "baselineVersion": "0.4.1",
+  "baselineSource": "已审查 0.4.1 引擎内容清单",
+  "counts": {
+    "engineTreeFiles": 123,
+    "originalArchiveFiles": 1,
+    "totalEntries": 124,
+    "vendorFiles": 108
+  },
+  "files": [
+    {
+      "path": "engine/config.example.json",
+      "bytes": 3578,
+      "sha256": "eb91bc9c499f055f102520f2e250cb0534e671a168a1b6e35361edbe51d4ebfd",
+      "baselineSha256": "eb91bc9c499f055f102520f2e250cb0534e671a168a1b6e35361edbe51d4ebfd"
+    },
+    {
+      "path": "engine/LICENSE",
+      "bytes": 34530,
+      "sha256": "c43209df7cd71df5707d44e3334b78e43a93ecc373a00160cc969f6d35ede0b5",
+      "baselineSha256": "c43209df7cd71df5707d44e3334b78e43a93ecc373a00160cc969f6d35ede0b5"
+    },
+    {
+      "path": "engine/README.md",
+      "bytes": 2530,
+      "sha256": "64df2c05b65f2ba24ba18df60e7699d6565f9687f74d9e2ecac276a0346fbebc",
+      "baselineSha256": "64df2c05b65f2ba24ba18df60e7699d6565f9687f74d9e2ecac276a0346fbebc"
+    },
+    {
+      "path": "engine/requirements.txt",
+      "bytes": 31,
+      "sha256": "88645bcc3812c9a28cd6540c7f090a4df5a170c7143306a052945e9271f4c9ed",
+      "baselineSha256": "88645bcc3812c9a28cd6540c7f090a4df5a170c7143306a052945e9271f4c9ed"
+    },
+    {
+      "path": "engine/run_engine.py",
+      "bytes": 3457,
+      "sha256": "29c4d8535e71b1d763e1102dfa37a580bbf7c2dcdccff78c7fbac64e30ef0899",
+      "baselineSha256": "29c4d8535e71b1d763e1102dfa37a580bbf7c2dcdccff78c7fbac64e30ef0899"
+    },
+    {
+      "path": "engine/service/__init__.py",
+      "bytes": 541,
+      "sha256": "3ebfa727a15c9ab5478c84f9c7527c7399c758e5d456d8cb9ddf14504b0bea6b",
+      "baselineSha256": "3ebfa727a15c9ab5478c84f9c7527c7399c758e5d456d8cb9ddf14504b0bea6b"
+    },
+    {
+      "path": "engine/service/cache.py",
+      "bytes": 9466,
+      "sha256": "9325853487c78e79f00aa913cf757916382215de80851439fa2bbb5d07ca1f57",
+      "baselineSha256": "9325853487c78e79f00aa913cf757916382215de80851439fa2bbb5d07ca1f57"
+    },
+    {
+      "path": "engine/service/config.py",
+      "bytes": 9168,
+      "sha256": "193b61fd2991f2ba5784b34cf2a369bf24a2bbab838d939c0594d32e8716606e",
+      "baselineSha256": "193b61fd2991f2ba5784b34cf2a369bf24a2bbab838d939c0594d32e8716606e"
+    },
+    {
+      "path": "engine/service/delivery.py",
+      "bytes": 11721,
+      "sha256": "19c811815ff845b9dd3e068d1d78aef123dba61622113baa4ad07aec7e5f87ae",
+      "baselineSha256": "19c811815ff845b9dd3e068d1d78aef123dba61622113baa4ad07aec7e5f87ae"
+    },
+    {
+      "path": "engine/service/engine.py",
+      "bytes": 24527,
+      "sha256": "674ad02279acdb104bafa3cd5675b164b9fd999064c05072e9840744ed3ada41",
+      "baselineSha256": "674ad02279acdb104bafa3cd5675b164b9fd999064c05072e9840744ed3ada41"
+    },
+    {
+      "path": "engine/service/execution.py",
+      "bytes": 2682,
+      "sha256": "4bb0faddaa2452a8c7faac71e82717964f1edb288ba82c5b4094c06e0d0d743f",
+      "baselineSha256": "4bb0faddaa2452a8c7faac71e82717964f1edb288ba82c5b4094c06e0d0d743f"
+    },
+    {
+      "path": "engine/service/identity.py",
+      "bytes": 1680,
+      "sha256": "e2c947a474736a5a54f2d0e2b468e65ce22d7b8ff0e017cbeb849cbf53341115",
+      "baselineSha256": "e2c947a474736a5a54f2d0e2b468e65ce22d7b8ff0e017cbeb849cbf53341115"
+    },
+    {
+      "path": "engine/service/network_guard.py",
+      "bytes": 22205,
+      "sha256": "b132877241344a6725c20f0ebc75b2b136f4139be0fb812192b5149165a3b3cc",
+      "baselineSha256": "b132877241344a6725c20f0ebc75b2b136f4139be0fb812192b5149165a3b3cc"
+    },
+    {
+      "path": "engine/service/paths.py",
+      "bytes": 1929,
+      "sha256": "f43918c28d16cb20c721ffa1c93a744819bebd8713af919feb406fe25d1231b3",
+      "baselineSha256": "f43918c28d16cb20c721ffa1c93a744819bebd8713af919feb406fe25d1231b3"
+    },
+    {
+      "path": "engine/service/server.py",
+      "bytes": 12268,
+      "sha256": "8ba4647357720ef42f031e6a161bb243e750a48f5fefad9630e878366e94e726",
+      "baselineSha256": "8ba4647357720ef42f031e6a161bb243e750a48f5fefad9630e878366e94e726"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/astrbot/__init__.py",
+      "bytes": 116,
+      "sha256": "664b5d2558896d28c25921ec49f416a3675f62b678bf5a3dcda33b4924125338",
+      "baselineSha256": "664b5d2558896d28c25921ec49f416a3675f62b678bf5a3dcda33b4924125338"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/astrbot/api/__init__.py",
+      "bytes": 129,
+      "sha256": "a9d622292c085ccd0caa92ea5139dfff5d49d9d4cbdb9680567e7dd0bce958a7",
+      "baselineSha256": "a9d622292c085ccd0caa92ea5139dfff5d49d9d4cbdb9680567e7dd0bce958a7"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/astrbot/api/event.py",
+      "bytes": 582,
+      "sha256": "043ced7371e7241dcb249e88756c45d94cf4d5ff086459a0b9ffbc17139c0c1d",
+      "baselineSha256": "043ced7371e7241dcb249e88756c45d94cf4d5ff086459a0b9ffbc17139c0c1d"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/astrbot/api/message_components.py",
+      "bytes": 4886,
+      "sha256": "27e46eaf81b4c297f173b472b86f289006543fd422d37bd12e2a962814922e78",
+      "baselineSha256": "27e46eaf81b4c297f173b472b86f289006543fd422d37bd12e2a962814922e78"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/astrbot/api/star.py",
+      "bytes": 517,
+      "sha256": "bce6ad5d7148c0d516974b2d9ae7cdf6f2501bcf7d985191428008f8a0d7eb95",
+      "baselineSha256": "bce6ad5d7148c0d516974b2d9ae7cdf6f2501bcf7d985191428008f8a0d7eb95"
+    },
+    {
+      "path": "engine/vendor/astrbot_shim/README.md",
+      "bytes": 669,
+      "sha256": "202047c85edd0e5642c0972368d290ec66563697472a58fb6060568c2aeff2e4",
+      "baselineSha256": "202047c85edd0e5642c0972368d290ec66563697472a58fb6060568c2aeff2e4"
+    },
+    {
+      "path": "engine/vendor/core/__init__.py",
+      "bytes": 85,
+      "sha256": "70dfd1174faa6fe6fd593c899637f022a030ec921b564f6003ab5600610fb527",
+      "baselineSha256": "70dfd1174faa6fe6fd593c899637f022a030ec921b564f6003ab5600610fb527"
+    },
+    {
+      "path": "engine/vendor/core/config_manager.py",
+      "bytes": 63977,
+      "sha256": "78b78869fd555b46af20d6769950802f364e9dd0a686f284343bafbe9497f8cc",
+      "baselineSha256": "78b78869fd555b46af20d6769950802f364e9dd0a686f284343bafbe9497f8cc"
+    },
+    {
+      "path": "engine/vendor/core/constants.py",
+      "bytes": 1832,
+      "sha256": "620c34a012906d432ec7c326240f8980fc98adbf92a24117a5f114f538b53a2b",
+      "baselineSha256": "620c34a012906d432ec7c326240f8980fc98adbf92a24117a5f114f538b53a2b"
+    },
+    {
+      "path": "engine/vendor/core/downloader/__init__.py",
+      "bytes": 100,
+      "sha256": "b454c5de0630b174a61073fac83e064635e5845f184a3f742fef86555c685621",
+      "baselineSha256": "b454c5de0630b174a61073fac83e064635e5845f184a3f742fef86555c685621"
+    },
+    {
+      "path": "engine/vendor/core/downloader/budget.py",
+      "bytes": 4996,
+      "sha256": "c4cb08cb6be9c18a1de5ba9ee5ac27fdca05fbf775d4ad19afc65b0524ce79a9",
+      "baselineSha256": "c4cb08cb6be9c18a1de5ba9ee5ac27fdca05fbf775d4ad19afc65b0524ce79a9"
+    },
+    {
+      "path": "engine/vendor/core/downloader/fileio.py",
+      "bytes": 2040,
+      "sha256": "6517bba0e571bd4032c55ecbf31906e489ee8da8815849081f62d6a6d31a6f28",
+      "baselineSha256": "6517bba0e571bd4032c55ecbf31906e489ee8da8815849081f62d6a6d31a6f28"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/__init__.py",
+      "bytes": 249,
+      "sha256": "3c670be31a0460c1144c30e6f62df1a6730f16242a02b59ed4158980bd79f27a",
+      "baselineSha256": "3c670be31a0460c1144c30e6f62df1a6730f16242a02b59ed4158980bd79f27a"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/audio.py",
+      "bytes": 7662,
+      "sha256": "3684c972e8ed13ac40290cc3a3b11ac63c562d0f97005e89d25a39e25c624dd8",
+      "baselineSha256": "3684c972e8ed13ac40290cc3a3b11ac63c562d0f97005e89d25a39e25c624dd8"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/base.py",
+      "bytes": 21815,
+      "sha256": "a870e940bdcc4c2baf5d706563f2eeffc4681dcad8ddbfacd2520262e18bbba1",
+      "baselineSha256": "a870e940bdcc4c2baf5d706563f2eeffc4681dcad8ddbfacd2520262e18bbba1"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/dash.py",
+      "bytes": 15274,
+      "sha256": "315fd517ca43a50df3f695a47105c5b64b8b7ec7f48ea90c61c0c7e7b1cf65a3",
+      "baselineSha256": "315fd517ca43a50df3f695a47105c5b64b8b7ec7f48ea90c61c0c7e7b1cf65a3"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/image.py",
+      "bytes": 9527,
+      "sha256": "7bf8734fdc69bb4b527b48caf9fda97fc95fbf8f43f94859e6caa2a978cd989d",
+      "baselineSha256": "7bf8734fdc69bb4b527b48caf9fda97fc95fbf8f43f94859e6caa2a978cd989d"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/m3u8.py",
+      "bytes": 30690,
+      "sha256": "4776eae7ef9ba1b11e968fb1f27a7c29c1b738d5edcf8f5599c3f8ad6a8b4ac9",
+      "baselineSha256": "4776eae7ef9ba1b11e968fb1f27a7c29c1b738d5edcf8f5599c3f8ad6a8b4ac9"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/normal_video.py",
+      "bytes": 12160,
+      "sha256": "84b5b265c8f6a4280debb072b89ab10b91b6ff9ec5f7dba9532abe5aef6e62a1",
+      "baselineSha256": "84b5b265c8f6a4280debb072b89ab10b91b6ff9ec5f7dba9532abe5aef6e62a1"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/range_downloader.py",
+      "bytes": 2528,
+      "sha256": "b080477c76b288075179a09ba0abe6fd9c3d22304401414f16ace1b8d78ab7fd",
+      "baselineSha256": "b080477c76b288075179a09ba0abe6fd9c3d22304401414f16ace1b8d78ab7fd"
+    },
+    {
+      "path": "engine/vendor/core/downloader/handler/video_cover.py",
+      "bytes": 12889,
+      "sha256": "d8b4b5d86228a322ac45e036073af16242ae752c5cb923b6d0f6bee10030ef7e",
+      "baselineSha256": "d8b4b5d86228a322ac45e036073af16242ae752c5cb923b6d0f6bee10030ef7e"
+    },
+    {
+      "path": "engine/vendor/core/downloader/image_format.py",
+      "bytes": 4673,
+      "sha256": "c7ac0f45231274d1122a0d005412f431d570c5124bc78337871146dd6573dc0b",
+      "baselineSha256": "c7ac0f45231274d1122a0d005412f431d570c5124bc78337871146dd6573dc0b"
+    },
+    {
+      "path": "engine/vendor/core/downloader/manager.py",
+      "bytes": 40191,
+      "sha256": "5d0fb20500283eb19e11b5a6d4c1910f9cd81496bd3f159ef37d71acad509b18",
+      "baselineSha256": "5d0fb20500283eb19e11b5a6d4c1910f9cd81496bd3f159ef37d71acad509b18"
+    },
+    {
+      "path": "engine/vendor/core/downloader/router.py",
+      "bytes": 6827,
+      "sha256": "8638e94c1fc27c0925c7f79ac3c50a1bdf095cb3eecdbe1b4332204e76c770e0",
+      "baselineSha256": "8638e94c1fc27c0925c7f79ac3c50a1bdf095cb3eecdbe1b4332204e76c770e0"
+    },
+    {
+      "path": "engine/vendor/core/downloader/utils.py",
+      "bytes": 8875,
+      "sha256": "6f945c29cc2abfab82643094b878b170af73460e38db9ba5fe8cf249d53b0abf",
+      "baselineSha256": "6f945c29cc2abfab82643094b878b170af73460e38db9ba5fe8cf249d53b0abf"
+    },
+    {
+      "path": "engine/vendor/core/downloader/validator.py",
+      "bytes": 12334,
+      "sha256": "8865a9dc7e34eaf0ec55509118be94addca36ed4c5975951fbd3fab467ee4c6d",
+      "baselineSha256": "8865a9dc7e34eaf0ec55509118be94addca36ed4c5975951fbd3fab467ee4c6d"
+    },
+    {
+      "path": "engine/vendor/core/interaction/__init__.py",
+      "bytes": 111,
+      "sha256": "4e90da30b4f198f83cd1ee6a55f5dc4b4fa05b0d80c45b32f80ac999c561c717",
+      "baselineSha256": "4e90da30b4f198f83cd1ee6a55f5dc4b4fa05b0d80c45b32f80ac999c561c717"
+    },
+    {
+      "path": "engine/vendor/core/interaction/base.py",
+      "bytes": 5268,
+      "sha256": "ae79c94f9d4d58cd82f418c86bb817a5411ecb2d7e71398e8e656d686d893c6b",
+      "baselineSha256": "ae79c94f9d4d58cd82f418c86bb817a5411ecb2d7e71398e8e656d686d893c6b"
+    },
+    {
+      "path": "engine/vendor/core/interaction/platform/__init__.py",
+      "bytes": 46,
+      "sha256": "4c535513a0f3fcc09bca4dde5d7d73f8fd5173f4ab22561eea0c206520a58249",
+      "baselineSha256": "4c535513a0f3fcc09bca4dde5d7d73f8fd5173f4ab22561eea0c206520a58249"
+    },
+    {
+      "path": "engine/vendor/core/interaction/platform/bilibili/__init__.py",
+      "bytes": 151,
+      "sha256": "672e32dee43e5d163982583c13ef2b635e116a788b926eeeab79870e8167d94d",
+      "baselineSha256": "672e32dee43e5d163982583c13ef2b635e116a788b926eeeab79870e8167d94d"
+    },
+    {
+      "path": "engine/vendor/core/interaction/platform/bilibili/cookie_assist.py",
+      "bytes": 14037,
+      "sha256": "c83f60c93c6d113b9aa5811e7c17e3834acffafaf42b964909d4fd8c45834c0b",
+      "baselineSha256": "c83f60c93c6d113b9aa5811e7c17e3834acffafaf42b964909d4fd8c45834c0b"
+    },
+    {
+      "path": "engine/vendor/core/logger.py",
+      "bytes": 1416,
+      "sha256": "eb27cca1fe8387924476e93d184a811abdb05d2c5482bb3f2730433160e6dd8a",
+      "baselineSha256": "eb27cca1fe8387924476e93d184a811abdb05d2c5482bb3f2730433160e6dd8a"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/__init__.py",
+      "bytes": 1600,
+      "sha256": "c6a6bef7a14b92c3cdc73e721be07d350959b310a9152a6fff9b762b64a0d691",
+      "baselineSha256": "c6a6bef7a14b92c3cdc73e721be07d350959b310a9152a6fff9b762b64a0d691"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/archive_builder.py",
+      "bytes": 16224,
+      "sha256": "b6207e3ec23f9598e78d1c6f42e33a14cbc87d62bbba5a2a8273d8bb5a9436f7",
+      "baselineSha256": "b6207e3ec23f9598e78d1c6f42e33a14cbc87d62bbba5a2a8273d8bb5a9436f7"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/font_manager.py",
+      "bytes": 6396,
+      "sha256": "f0706962d6fab68ae5d4d333cf8d1e62c1c5cf67a27ac00c8c2996977cbca2dc",
+      "baselineSha256": "f0706962d6fab68ae5d4d333cf8d1e62c1c5cf67a27ac00c8c2996977cbca2dc"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/node_builder.py",
+      "bytes": 32952,
+      "sha256": "d9b9ecd1d79e22e449b5f662532ecbdd7c4573b2c5c70fbbafd75b3939fbf7a1",
+      "baselineSha256": "d9b9ecd1d79e22e449b5f662532ecbdd7c4573b2c5c70fbbafd75b3939fbf7a1"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/readme_renderer.py",
+      "bytes": 16988,
+      "sha256": "d6df32a47ee8cc5d5537c64751aa05c3249deec76ff3ac7e124ac78f98d2c115",
+      "baselineSha256": "d6df32a47ee8cc5d5537c64751aa05c3249deec76ff3ac7e124ac78f98d2c115"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/sender.py",
+      "bytes": 17998,
+      "sha256": "9ed6d4e6119125995b8f22cd2132a012ed4a6335dfa88d90342fbff28eb44c41",
+      "baselineSha256": "9ed6d4e6119125995b8f22cd2132a012ed4a6335dfa88d90342fbff28eb44c41"
+    },
+    {
+      "path": "engine/vendor/core/message_adapter/text_renderer.py",
+      "bytes": 26550,
+      "sha256": "cc2b7232f21f47bd8a3ae5a58ce17cc6c9f842508e8c5b0e451ecaab863b6646",
+      "baselineSha256": "cc2b7232f21f47bd8a3ae5a58ce17cc6c9f842508e8c5b0e451ecaab863b6646"
+    },
+    {
+      "path": "engine/vendor/core/message_text.py",
+      "bytes": 839,
+      "sha256": "34bba01fe4b8a6d6f19c9612f3b03638a412170aa07bce651cd9868dbc9fa574",
+      "baselineSha256": "34bba01fe4b8a6d6f19c9612f3b03638a412170aa07bce651cd9868dbc9fa574"
+    },
+    {
+      "path": "engine/vendor/core/metadata_state.py",
+      "bytes": 4151,
+      "sha256": "685400d96bb032597bcad87c29fe13167abd5178a84b0cb8e222f551d256e0c9",
+      "baselineSha256": "685400d96bb032597bcad87c29fe13167abd5178a84b0cb8e222f551d256e0c9"
+    },
+    {
+      "path": "engine/vendor/core/metadata_visibility.py",
+      "bytes": 711,
+      "sha256": "9972ae06a16765b057367d3cb75124d18c6d4bcdc8368c13adac03fd5b845b06",
+      "baselineSha256": "9972ae06a16765b057367d3cb75124d18c6d4bcdc8368c13adac03fd5b845b06"
+    },
+    {
+      "path": "engine/vendor/core/parser/__init__.py",
+      "bytes": 96,
+      "sha256": "c4164ed71891a34b4d5c8d1c20a31aceca9cdd8d692b9792c9203fa0358d0190",
+      "baselineSha256": "c4164ed71891a34b4d5c8d1c20a31aceca9cdd8d692b9792c9203fa0358d0190"
+    },
+    {
+      "path": "engine/vendor/core/parser/manager.py",
+      "bytes": 16830,
+      "sha256": "b86332ffbd3fa47ce57601815457832c34af2aef2a0c9885d7ae48c571428898",
+      "baselineSha256": "b86332ffbd3fa47ce57601815457832c34af2aef2a0c9885d7ae48c571428898"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/__init__.py",
+      "bytes": 1763,
+      "sha256": "e199a335da9fb8bbe9206577ffc29b4ea68315cf90b764ee306099c294e4ca28",
+      "baselineSha256": "e199a335da9fb8bbe9206577ffc29b4ea68315cf90b764ee306099c294e4ca28"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/acfun.py",
+      "bytes": 33792,
+      "sha256": "3b22d36c4a67ad3fb063312e38a50ac9901c95df31d06e472dd0cfa07c5f5764",
+      "baselineSha256": "3b22d36c4a67ad3fb063312e38a50ac9901c95df31d06e472dd0cfa07c5f5764"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/base.py",
+      "bytes": 5859,
+      "sha256": "883adeb49484f411b60a5873c1667d95d2f27ddafb6af1b39c24de4472395999",
+      "baselineSha256": "883adeb49484f411b60a5873c1667d95d2f27ddafb6af1b39c24de4472395999"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/bilibili.py",
+      "bytes": 105191,
+      "sha256": "c770e7f95725dbe113a85c1c81539f69fca6f2437c2774f8b9fc2676bb22230f",
+      "baselineSha256": "c770e7f95725dbe113a85c1c81539f69fca6f2437c2774f8b9fc2676bb22230f"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/cnblogs.py",
+      "bytes": 14616,
+      "sha256": "5a128779bf45b2b3e63ffb20ef48e531ab8e91d524fd8357a61b0a802c71398d",
+      "baselineSha256": "5a128779bf45b2b3e63ffb20ef48e531ab8e91d524fd8357a61b0a802c71398d"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/csdn.py",
+      "bytes": 17826,
+      "sha256": "fc2a6e0f875bbe36a650fb1170850e47d72f1e89cff6fb8d3ada4606841a1cc6",
+      "baselineSha256": "fc2a6e0f875bbe36a650fb1170850e47d72f1e89cff6fb8d3ada4606841a1cc6"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douban/__init__.py",
+      "bytes": 99,
+      "sha256": "490af1cb86288787b4ac27b82166f82237c57e28b52a0a62298a1fc68619f856",
+      "baselineSha256": "490af1cb86288787b4ac27b82166f82237c57e28b52a0a62298a1fc68619f856"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douban/content.py",
+      "bytes": 17816,
+      "sha256": "9335b95a83e4cef470a8920d88b2aa3dc53d6cd81e3cc13b24ca93800042bfd1",
+      "baselineSha256": "9335b95a83e4cef470a8920d88b2aa3dc53d6cd81e3cc13b24ca93800042bfd1"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douban/parser.py",
+      "bytes": 27713,
+      "sha256": "62062813e6dd6c489c4c7df41546a9bba9e1cde44517bdf0a3e7a69176a42209",
+      "baselineSha256": "62062813e6dd6c489c4c7df41546a9bba9e1cde44517bdf0a3e7a69176a42209"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douban/reading.py",
+      "bytes": 14140,
+      "sha256": "7a6387ca7cf8e5be641e98d120390cc4345a6ca1cf503ff8cbaf3d745a698749",
+      "baselineSha256": "7a6387ca7cf8e5be641e98d120390cc4345a6ca1cf503ff8cbaf3d745a698749"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douban/web.py",
+      "bytes": 14519,
+      "sha256": "8da40d5a1ae88438b680fa3cbf896f453f2aad248dfb89f6a97de1a97665bea1",
+      "baselineSha256": "8da40d5a1ae88438b680fa3cbf896f453f2aad248dfb89f6a97de1a97665bea1"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douyin/__init__.py",
+      "bytes": 99,
+      "sha256": "bcb6166607c0edece03445ba435a2fe596cd75547997df5b114ba594b377b37c",
+      "baselineSha256": "bcb6166607c0edece03445ba435a2fe596cd75547997df5b114ba594b377b37c"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douyin/parser.py",
+      "bytes": 39186,
+      "sha256": "5e08fe19cbec4d18cc15fc135eed5157c4e181211c5115a39e2e5f5db02bca4c",
+      "baselineSha256": "5e08fe19cbec4d18cc15fc135eed5157c4e181211c5115a39e2e5f5db02bca4c"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douyin/sign.py",
+      "bytes": 21269,
+      "sha256": "665c4101ca03c9200455a436426fc919aeca62ad252024a5cb2b5bc0216abffd",
+      "baselineSha256": "665c4101ca03c9200455a436426fc919aeca62ad252024a5cb2b5bc0216abffd"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/douyin/web.py",
+      "bytes": 17588,
+      "sha256": "e7508adbd085c2eebc0c34b2bb9190252cb8fb78c5cd32e2ffb00f6885ce94b5",
+      "baselineSha256": "e7508adbd085c2eebc0c34b2bb9190252cb8fb78c5cd32e2ffb00f6885ce94b5"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/gitee.py",
+      "bytes": 15079,
+      "sha256": "510b276e4e74c587424f8b0e2c0267d4aa4659d0ed0775bdf08a66dfdb4fb314",
+      "baselineSha256": "510b276e4e74c587424f8b0e2c0267d4aa4659d0ed0775bdf08a66dfdb4fb314"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/github.py",
+      "bytes": 11880,
+      "sha256": "316c3a6b1cca691409cd262f66fec27b0d3f076089a9f90dd79877c90bbcc367",
+      "baselineSha256": "316c3a6b1cca691409cd262f66fec27b0d3f076089a9f90dd79877c90bbcc367"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/gitlab.py",
+      "bytes": 19187,
+      "sha256": "1b4d83e17da2f8c8f7a4d2bed1eda7d3bff55bb67b90d3c75a8b24f5fc79e8f1",
+      "baselineSha256": "1b4d83e17da2f8c8f7a4d2bed1eda7d3bff55bb67b90d3c75a8b24f5fc79e8f1"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/hongguo/__init__.py",
+      "bytes": 101,
+      "sha256": "bc500d3d93a7813b737b8abced12fb03f994c8c959ca439ae2f6056852694af6",
+      "baselineSha256": "bc500d3d93a7813b737b8abced12fb03f994c8c959ca439ae2f6056852694af6"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/hongguo/parser.py",
+      "bytes": 17459,
+      "sha256": "450dae5d1ecaf84721ca865dcb10d3551d9dc02e8fe324d63e966b34981a4840",
+      "baselineSha256": "450dae5d1ecaf84721ca865dcb10d3551d9dc02e8fe324d63e966b34981a4840"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/hongguo/sign.py",
+      "bytes": 3381,
+      "sha256": "f7d14101ceadf0666c1d40a4c267d1d974d52fec585a627c67ed5e73f09d7a37",
+      "baselineSha256": "f7d14101ceadf0666c1d40a4c267d1d974d52fec585a627c67ed5e73f09d7a37"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/hongguo/web.py",
+      "bytes": 4331,
+      "sha256": "5158d0e216890fff8f8474881216427b42281f8a884cc2b7a7e9bf1a516d4bfe",
+      "baselineSha256": "5158d0e216890fff8f8474881216427b42281f8a884cc2b7a7e9bf1a516d4bfe"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/hupu.py",
+      "bytes": 19616,
+      "sha256": "1899d979560578b7b5cc1c0262742d48cb6b853390af32b0ff1308770a37c6ad",
+      "baselineSha256": "1899d979560578b7b5cc1c0262742d48cb6b853390af32b0ff1308770a37c6ad"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/juejin.py",
+      "bytes": 18768,
+      "sha256": "492201420e452f4ca1818852783ddeeb326e5b4b1cd595fedcdbfb3f00072df7",
+      "baselineSha256": "492201420e452f4ca1818852783ddeeb326e5b4b1cd595fedcdbfb3f00072df7"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/kuaishou.py",
+      "bytes": 30660,
+      "sha256": "9d066163f3fa44548302316781f85a563be1ca9fea2ac064a6a517f868b68dba",
+      "baselineSha256": "9d066163f3fa44548302316781f85a563be1ca9fea2ac064a6a517f868b68dba"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/netease.py",
+      "bytes": 15285,
+      "sha256": "7e5e74ddb804c671c9d47049697e98eb3729bf63f1a0a6c9bfc165d49f6eaaa3",
+      "baselineSha256": "7e5e74ddb804c671c9d47049697e98eb3729bf63f1a0a6c9bfc165d49f6eaaa3"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/nga/__init__.py",
+      "bytes": 100,
+      "sha256": "51ab8562bc3249a1f9430139d29c9cf703d862dd32edf7547f6500362ee22d88",
+      "baselineSha256": "51ab8562bc3249a1f9430139d29c9cf703d862dd32edf7547f6500362ee22d88"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/nga/content.py",
+      "bytes": 9165,
+      "sha256": "176df7c4052f385ecd7ceb5c8fe04120f6267768123fa374eb483b6a3392ff72",
+      "baselineSha256": "176df7c4052f385ecd7ceb5c8fe04120f6267768123fa374eb483b6a3392ff72"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/nga/parser.py",
+      "bytes": 14949,
+      "sha256": "2f5e205b89ed2507b21daa0f9baefaf57c4c19ef519281a4f198f26980061b1b",
+      "baselineSha256": "2f5e205b89ed2507b21daa0f9baefaf57c4c19ef519281a4f198f26980061b1b"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/pixiv.py",
+      "bytes": 15139,
+      "sha256": "70c3c64239d079c58a470ef24a6b9969b2dab021e2e33c8a900d632eadea1343",
+      "baselineSha256": "70c3c64239d079c58a470ef24a6b9969b2dab021e2e33c8a900d632eadea1343"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/steam.py",
+      "bytes": 44387,
+      "sha256": "1cafcaa0bda012358a9d90d11e7c4624470ec215b22c29f5cf767b98abe1afdc",
+      "baselineSha256": "1cafcaa0bda012358a9d90d11e7c4624470ec215b22c29f5cf767b98abe1afdc"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/tieba.py",
+      "bytes": 29352,
+      "sha256": "dd8b33c534e0aa624a6136317f551482e51c45b2f12fef376534c62537b84f40",
+      "baselineSha256": "dd8b33c534e0aa624a6136317f551482e51c45b2f12fef376534c62537b84f40"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/tiktok.py",
+      "bytes": 35628,
+      "sha256": "666029ed02049bb7c64d512ce2800ec504f1d584fb40202f5af719125d8e79d2",
+      "baselineSha256": "666029ed02049bb7c64d512ce2800ec504f1d584fb40202f5af719125d8e79d2"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/toutiao.py",
+      "bytes": 32235,
+      "sha256": "e1d38a1a78b77cb66e86ff2f9d6dad4704ce7e9526a2c7655c630005322ff752",
+      "baselineSha256": "e1d38a1a78b77cb66e86ff2f9d6dad4704ce7e9526a2c7655c630005322ff752"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/twitter.py",
+      "bytes": 27055,
+      "sha256": "fa810dc27e9728a2c686be8bf8c6429434e5c186c7d26bab412407e3624327ef",
+      "baselineSha256": "fa810dc27e9728a2c686be8bf8c6429434e5c186c7d26bab412407e3624327ef"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/v2ex.py",
+      "bytes": 19793,
+      "sha256": "4cd7047f72f55e83709fd3bef3badc1afba888faee0475ac4e7b47ac6438466e",
+      "baselineSha256": "4cd7047f72f55e83709fd3bef3badc1afba888faee0475ac4e7b47ac6438466e"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/wechat/__init__.py",
+      "bytes": 99,
+      "sha256": "c1436b48bf719373da6292157d3f505676b0f509cbda360d7c08ef4ab9f3c159",
+      "baselineSha256": "c1436b48bf719373da6292157d3f505676b0f509cbda360d7c08ef4ab9f3c159"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/wechat/article.py",
+      "bytes": 21201,
+      "sha256": "06c3b3b54d836582a36074c41801b2c6d2dfed60b7be08493d447be8449186e6",
+      "baselineSha256": "06c3b3b54d836582a36074c41801b2c6d2dfed60b7be08493d447be8449186e6"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/wechat/parser.py",
+      "bytes": 17679,
+      "sha256": "836f0fd991246580a3bc22a7fec3c8f1e84ca7c01fd87dc0cdf0245dd2e3ebfe",
+      "baselineSha256": "836f0fd991246580a3bc22a7fec3c8f1e84ca7c01fd87dc0cdf0245dd2e3ebfe"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/weibo.py",
+      "bytes": 39313,
+      "sha256": "14ff821c364247eb76aa0657e8e0ff7698e61fc360e4cfb315d72aa7923b1659",
+      "baselineSha256": "14ff821c364247eb76aa0657e8e0ff7698e61fc360e4cfb315d72aa7923b1659"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/xianyu.py",
+      "bytes": 29398,
+      "sha256": "07b9fd30c31d1227616f663816bd509f901fb669e23d5c53fbc5d40dc2da3f02",
+      "baselineSha256": "07b9fd30c31d1227616f663816bd509f901fb669e23d5c53fbc5d40dc2da3f02"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/xiaoheihe.py",
+      "bytes": 61912,
+      "sha256": "1042c435de34e75b920b0f533a65050b9e6fb153146ff17c47c079f884fd5195",
+      "baselineSha256": "1042c435de34e75b920b0f533a65050b9e6fb153146ff17c47c079f884fd5195"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/xiaohongshu.py",
+      "bytes": 31059,
+      "sha256": "f11fbd80bd076072bc837378929d5a0dd74cb5330447e2575278a028139f18f7",
+      "baselineSha256": "f11fbd80bd076072bc837378929d5a0dd74cb5330447e2575278a028139f18f7"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/ximalaya.py",
+      "bytes": 13801,
+      "sha256": "d3f4d33dcb55c625399842ce893b6a7c93bf032cbc8636e87af046d79622ccfd",
+      "baselineSha256": "d3f4d33dcb55c625399842ce893b6a7c93bf032cbc8636e87af046d79622ccfd"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/xueqiu.py",
+      "bytes": 28660,
+      "sha256": "726b80352183441229f9b2a5851387dd1d8dbfda8c870a3e19f011a392e7a88d",
+      "baselineSha256": "726b80352183441229f9b2a5851387dd1d8dbfda8c870a3e19f011a392e7a88d"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/youtube.py",
+      "bytes": 29994,
+      "sha256": "2f2f193a0f6ccedca686c59cf196c9e793f6d4b1ad390fc9bcea11dba9ad3500",
+      "baselineSha256": "2f2f193a0f6ccedca686c59cf196c9e793f6d4b1ad390fc9bcea11dba9ad3500"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/zhihu/__init__.py",
+      "bytes": 103,
+      "sha256": "b1e7247a9d30de32943e59ad0898e3b91f9284306992719be87e96880b1e250c",
+      "baselineSha256": "b1e7247a9d30de32943e59ad0898e3b91f9284306992719be87e96880b1e250c"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/zhihu/parser.py",
+      "bytes": 24305,
+      "sha256": "5761c461058df7d67962946c3bf6fa4a4970c44aaabf54c79d1d11fc5e89c33a",
+      "baselineSha256": "5761c461058df7d67962946c3bf6fa4a4970c44aaabf54c79d1d11fc5e89c33a"
+    },
+    {
+      "path": "engine/vendor/core/parser/platform/zhihu/sign.py",
+      "bytes": 5520,
+      "sha256": "be06ab9bb2276771befe25f2b5b1c2c248fb2794bb3ad39243b4057f5a242ef1",
+      "baselineSha256": "be06ab9bb2276771befe25f2b5b1c2c248fb2794bb3ad39243b4057f5a242ef1"
+    },
+    {
+      "path": "engine/vendor/core/parser/router.py",
+      "bytes": 4186,
+      "sha256": "d19b05d8fae3f6e047e21cc895ab57066e04e63af75f078b25f2e109dadac335",
+      "baselineSha256": "d19b05d8fae3f6e047e21cc895ab57066e04e63af75f078b25f2e109dadac335"
+    },
+    {
+      "path": "engine/vendor/core/parser/runtime_manager/__init__.py",
+      "bytes": 50,
+      "sha256": "cc2c8b6f73169235a0200222b6f3d6383852f5ac8b1fa4f4ab2cc48ae91079af",
+      "baselineSha256": "cc2c8b6f73169235a0200222b6f3d6383852f5ac8b1fa4f4ab2cc48ae91079af"
+    },
+    {
+      "path": "engine/vendor/core/parser/runtime_manager/bilibili/__init__.py",
+      "bytes": 110,
+      "sha256": "4a6d4df7e1f11b824a1c88ef9fa021c7a4e5c0b4db82fadf82103c67fb6109a2",
+      "baselineSha256": "4a6d4df7e1f11b824a1c88ef9fa021c7a4e5c0b4db82fadf82103c67fb6109a2"
+    },
+    {
+      "path": "engine/vendor/core/parser/runtime_manager/bilibili/auth.py",
+      "bytes": 16953,
+      "sha256": "c1f4dca55651ae2b9c3672a14f96b10c05ae693d06a430954151cc773f11cf90",
+      "baselineSha256": "c1f4dca55651ae2b9c3672a14f96b10c05ae693d06a430954151cc773f11cf90"
+    },
+    {
+      "path": "engine/vendor/core/parser/utils.py",
+      "bytes": 7600,
+      "sha256": "c90f0392e9906781d1f31e817dfc8b7416f0eff8579d57c9e5dd01bdc17b331a",
+      "baselineSha256": "c90f0392e9906781d1f31e817dfc8b7416f0eff8579d57c9e5dd01bdc17b331a"
+    },
+    {
+      "path": "engine/vendor/core/storage/__init__.py",
+      "bytes": 739,
+      "sha256": "c211e6ed97c655555ad7af1c8ff6ebad05a6bbf40cadab8d0264cd0bbc1043cb",
+      "baselineSha256": "c211e6ed97c655555ad7af1c8ff6ebad05a6bbf40cadab8d0264cd0bbc1043cb"
+    },
+    {
+      "path": "engine/vendor/core/storage/cache_marker.py",
+      "bytes": 6564,
+      "sha256": "1a9e6db0eed975a65e41fa6e16290a69e84c84973630c733b322d792cdcca319",
+      "baselineSha256": "1a9e6db0eed975a65e41fa6e16290a69e84c84973630c733b322d792cdcca319"
+    },
+    {
+      "path": "engine/vendor/core/storage/file_cleaner.py",
+      "bytes": 2771,
+      "sha256": "a0742ffa13cd9c85f39b45cdb8a58e6a65ae0c33394f3dd3213e8155ab2bf8a2",
+      "baselineSha256": "a0742ffa13cd9c85f39b45cdb8a58e6a65ae0c33394f3dd3213e8155ab2bf8a2"
+    },
+    {
+      "path": "engine/vendor/core/storage/file_token.py",
+      "bytes": 3121,
+      "sha256": "311bdc026de1fa8191076a88ef47520bacd96eee6d32bf7fd9bb6e1694b12a29",
+      "baselineSha256": "311bdc026de1fa8191076a88ef47520bacd96eee6d32bf7fd9bb6e1694b12a29"
+    },
+    {
+      "path": "engine/vendor/core/storage/parse_record.py",
+      "bytes": 13851,
+      "sha256": "291f2d3c94e44346f5d40fd7c7abea2d4a03cc4c5ae6fbf9c3da5466dcc9dcb4",
+      "baselineSha256": "291f2d3c94e44346f5d40fd7c7abea2d4a03cc4c5ae6fbf9c3da5466dcc9dcb4"
+    },
+    {
+      "path": "engine/vendor/core/translation/__init__.py",
+      "bytes": 111,
+      "sha256": "bea0d605d3f5c521b1e69f6e9fb806ca45761dfa29dfa38297a17783cbc15ae3",
+      "baselineSha256": "bea0d605d3f5c521b1e69f6e9fb806ca45761dfa29dfa38297a17783cbc15ae3"
+    },
+    {
+      "path": "engine/vendor/core/translation/llm_client.py",
+      "bytes": 13687,
+      "sha256": "1db59e6b36f5e6530542c1f4c25a541f8cfb058c62c4e68473526caa6a6c0930",
+      "baselineSha256": "1db59e6b36f5e6530542c1f4c25a541f8cfb058c62c4e68473526caa6a6c0930"
+    },
+    {
+      "path": "engine/vendor/core/translation/manager.py",
+      "bytes": 20507,
+      "sha256": "d127ff54af75ba841e9a8bb29251f16a7ffd50341fc3fb6234f983f91eba16b8",
+      "baselineSha256": "d127ff54af75ba841e9a8bb29251f16a7ffd50341fc3fb6234f983f91eba16b8"
+    },
+    {
+      "path": "engine/vendor/core/translation/provider_defs.py",
+      "bytes": 2039,
+      "sha256": "c1d85d5c5533808f001f51c77e19d0619135620b5f3039704d5d18b2b712dbf1",
+      "baselineSha256": "c1d85d5c5533808f001f51c77e19d0619135620b5f3039704d5d18b2b712dbf1"
+    },
+    {
+      "path": "engine/vendor/core/types.py",
+      "bytes": 4164,
+      "sha256": "5c86bae66b926aeb69a8cb64fd54d0c808fc50702783222583d710a742681a0a",
+      "baselineSha256": "5c86bae66b926aeb69a8cb64fd54d0c808fc50702783222583d710a742681a0a"
+    },
+    {
+      "path": "engine.tar.gz",
+      "bytes": 379795,
+      "sha256": "d75f10eba41d3c202696d3da7c5c5efce1135b39401fd4cf170075e37bba9c05",
+      "baselineSha256": "d75f10eba41d3c202696d3da7c5c5efce1135b39401fd4cf170075e37bba9c05"
+    }
+  ]
 }

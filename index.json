@@ -378,14 +378,14 @@
     {
       "id": "media-parser",
       "name": "流媒体聚合解析",
-      "version": "0.4.2",
+      "version": "0.4.3",
       "description": "自动解析分享链接，可选 B 站与小黑盒私信提醒；默认不调用模型",
       "tags": [],
       "frameworkVersion": ">=1.1.5",
       "runtime": "node",
       "path": "plugins/media-parser",
-      "sha256": "7ae61487faa6660a933756d640e657371c23aa4f4253ca2c9901a006b99fb1ed",
-      "sha256_v2": "258141420a79fc7173d2ea519cf7f9f7cb54312f64e3c66c1aeadb9e8ee06b66",
+      "sha256": "a94c88feef34b9cb3e6993da59de310604c80f08a67d8a9d805346af7c82198a",
+      "sha256_v2": "bde7616e5956545e5d8e3b16782a696d456caa928b143a65c759a574bd13816f",
       "verified": "official"
     },
     {

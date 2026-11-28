@@ -1,6 +1,6 @@
 # 源码来源与适配记录
 
-插件：`media-parser`，版本 `0.4.2`，日期 2026-11-28。0.4.0 接入原生小黑盒运行时，0.4.1 增加原生 HTTP 兼容候选和有限进度诊断，0.4.2 修正已确认的扫码签名端口缺陷并保留冷却／预算分类修复；小黑盒私信已完成实验与用户真机验收，转为正式能力（`verified: true`，移除 `experimental` 标记）。均未整体复制许可证不明或未审阅的 heybox 实现。A 负责的适配代码随包附带 Apache-2.0 文本 `licenses/xiaoheihe-adapter-Apache-2.0.txt`。0.2 及更早来源记录保留于下文。
+插件：`media-parser`，版本 `0.4.3`，日期 2026-11-28。0.4.0 接入原生小黑盒运行时，0.4.1 增加原生 HTTP 兼容候选和有限进度诊断，0.4.2 修正已确认的扫码签名端口缺陷并保留冷却／预算分类修复；0.4.3 按维护者反馈统一界面和请求策略说明，并将引擎证据改为自包含清单加离线核对脚本，不修改引擎、vendor、网络或调度实现。小黑盒私信已完成实验与用户真机验收，转为正式能力（`verified: true`，移除 `experimental` 标记）。均未整体复制许可证不明或未审阅的 heybox 实现。A 负责的适配代码随包附带 Apache-2.0 文本 `licenses/xiaoheihe-adapter-Apache-2.0.txt`。0.2 及更早来源记录保留于下文。
 
 ## 0.3 研究与来源边界
 
@@ -89,4 +89,4 @@ d75f10eba41d3c202696d3da7c5c5efce1135b39401fd4cf170075e37bba9c05
 
 `engine/config.example.json` 仅规范化换行符为 LF，不改变原始示例内容。托管有效配置由 JS 层生成，不会沿用原示例中的 300 MB 上限。
 
-完整的原始／当前文件摘要、修改列表与测试报告随最终交付生成，见 `ENGINE-PROVENANCE.json`、`CHANGED-FILES.md` 和 `TEST-REPORT.md`。
+完整的原始／当前文件摘要、修改列表与测试报告随最终交付生成。`ENGINE-PROVENANCE.json` 是自包含的 124 条逐文件清单（123 个引擎树文件加 1 个原始归档，其中 108 个 vendor 文件），每条记录路径、字节数、当前 SHA-256 和来自已审查 0.4.1 内容清单的 `baselineSha256`；不再引用包外审查文件或本机旧路径。`scripts/verify-engine-integrity.mjs` 只用 Node 内置 `fs`／`crypto` 离线核对该清单、枚举引擎树并报告缺失或多余文件，不访问网络也不修改文件。其余发布资料见 `CHANGED-FILES.md` 和 `TEST-REPORT.md`。
