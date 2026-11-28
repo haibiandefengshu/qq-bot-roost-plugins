@@ -130,7 +130,7 @@
     {
       "id": "demo-x",
       "name": "演示插件",
-      "version": "0.2.1",
+      "version": "0.3.0",
       "description": "读完源码就能写插件：分步教程、可复制骨架、全接口可运行示例",
       "tags": [
         "示例",
@@ -138,7 +138,7 @@
       ],
       "runtime": "node",
       "path": "plugins/demo-x",
-      "sha256": "32fa1dc9ea953c9a9503da25b02a9aeec42f9eabe121228c98cb424a863ef81b",
+      "sha256": "4bf67ff953f1125df51c440427f113c35940accce8fa238b6e504dc711671d3f",
       "author": "tdcq9594",
       "commands": [
         "demo"
@@ -146,7 +146,7 @@
       "verified": "official",
       "frameworkVersion": ">=1.0.0",
       "category": "开发示例",
-      "sha256_v2": "32fa1dc9ea953c9a9503da25b02a9aeec42f9eabe121228c98cb424a863ef81b"
+      "sha256_v2": "4bf67ff953f1125df51c440427f113c35940accce8fa238b6e504dc711671d3f"
     },
     {
       "id": "dice",
