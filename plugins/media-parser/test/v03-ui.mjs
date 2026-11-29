@@ -144,8 +144,8 @@ test('page has the ten planned top-level sections in order with only three expan
   assert.match(html, /id="platforms-section"[\s\S]*id="save-platforms"[\s\S]*id="logs-section"/);
 });
 
-test('page displays plugin 0.4.2 and does not retain obsolete baseline text', () => {
-  assert.match(html, /v0\.4\.2/);
+test('page displays plugin 0.4.3 and does not retain obsolete baseline text', () => {
+  assert.match(html, /v0\.4\.3/);
   assert.equal(html.includes('v0.2.0'), false);
   assert.doesNotMatch(html, /验收中/);
   assert.match(html, /读取可能影响未读状态/);
@@ -331,6 +331,8 @@ test('page uses provider routes with local-only status and explicit compatibilit
   assert.match(script, /supportsQrLogin/);
   assert.match(script, /supportsManualLogin/);
   assert.match(script, /xiaoheihe/);
+  assert.match(script, /私信提醒可用/);
+  assert.doesNotMatch(script, /私信能力已验证/);
   assert.equal(script.includes('验收中'), false);
   assert.equal(script.includes('experimental'), false);
   assert.match(script, /cooldownReason/);
@@ -365,7 +367,8 @@ test('page preserves original forms, maintenance and group target controls', () 
   ]) {
     assert.ok(html.includes('id="' + id + '"'), 'kept #' + id);
   }
-  assert.match(html, /B站私信提醒/);
+  assert.match(html, /支持B站与小黑盒私信提醒/);
+  assert.match(html, /<div class="muted" id="dm-native-note">首次启用会建立历史基线/);
   assert.match(html, /\/解析 私信 绑定/);
 });
 

@@ -1,6 +1,29 @@
-# 0.4.2 相对已安装 0.4.1 的改动
+# 0.4.3 相对已安装 0.4.2 的改动
 
-小黑盒扫码签名修正、本地冷却／预算区分，以及人工验收确认。证据与边界见 TEST-REPORT.md 和 LIVE-VALIDATION.md。
+按维护者反馈修正界面与说明，并补充可独立复核的引擎证据。默认开关仍为关闭，实际未启用、未登录、冷却、暂停或 `limited/gap` 状态继续原样展示。引擎、vendor、网络、调度、登录和存储实现未修改。
+
+## 0.4.3 相对 0.4.2
+
+| 文件 | 变化 |
+| --- | --- |
+| `index.js` | `VERSION` 与 manifest 字面量改为 `0.4.3`；小黑盒状态、帮助和启用提示删除“完整分页与恢复待实测”，改为按当前可发现范围同步、缺口保留状态提示；逻辑不变 |
+| `package.json` | 版本改为 `0.4.3` |
+| `page.html` | 版本徽标改为 `v0.4.3`；顶部平台说明改为正常功能介绍；`dm-native-note` 保留 id，但由黄色 notice 改为普通 muted，说明首次启用建立基线、只提醒之后的新私信；能力摘要改为“私信提醒可用／未就绪／不可用” |
+| `ENGINE-PROVENANCE.json` | 改为自包含逐文件清单：`schemaVersion`、`pluginVersion: 0.4.3`、`engineProtocolVersion: 0.1.0`、固定原始归档摘要、`baselineVersion: 0.4.1`；124 条，每条含 `path`、`bytes`、`sha256`、`baselineSha256`；含 123 个树文件、1 个原始归档和 108 个 vendor 文件计数 |
+| `scripts/verify-engine-integrity.mjs` | 新增离线核对脚本：从 `import.meta.url` 定位插件根，检查重复路径、越界、符号链接、大小与摘要，枚举 `engine/` 与 `engine.tar.gz`，核对 123/1/108 计数；不访问网络，不修改文件 |
+| `docs/request-policy.md` | 按实际代码重写为 0.4.3 版本说明，删除小黑盒“不发请求／仅预留视图”等过时描述 |
+| `README.md` | 版本更新到 0.4.3，补充本轮修正、离线核对命令与自包含清单说明 |
+| `TEST-REPORT.md` | 改为 0.4.3 发布说明，记录本轮离线检查，保留 0.4.2 用户验收、日志证据和未逐项证实范围 |
+| `SOURCES.md` | 版本更新到 0.4.3，补充自包含 provenance 与离线核对脚本说明 |
+| `LIVE-VALIDATION.md` | 版本更新到 0.4.3，保留整体验收与分项证据分级 |
+| `CHANGELOG.md` | 新增 0.4.3 条目，0.4.2 及更早条目保留历史语境 |
+| `docs/xiaoheihe-dm-contract.md` | 版本更新到 0.4.3，补充界面文案与证据说明，协议实现不变 |
+| `test/bili-integration.mjs` | 当前版本断言改为 `0.4.3` |
+| `test/bili-panel.mjs` | 页面版本断言改为 `0.4.3` |
+| `test/v03-integration.mjs` | 当前版本断言改为 `0.4.3` |
+| `test/v03-ui.mjs` | 版本与页面文案断言改为 0.4.3、正常功能介绍、普通 muted 基线提示和能力摘要 |
+| `test/xhh-c-integration.mjs` | 测试插件夹具版本改为 `0.4.3` |
+| `CHANGED-FILES.md` | 更新本清单 |
 
 ## 0.4.2 相对 0.4.1
 
@@ -26,9 +49,9 @@
 | `xiaoheihe-login.js` | 修改 |
 | `CHANGED-FILES.md` | 本次生成 |
 
-## 本次市场整理
+## 0.4.2 市场整理（历史）
 
-市场基准为 0.2.0；本次仅对未提交的 0.4.2 做文档与字面量元数据适配，不提升版本号，也不修改引擎、vendor、`package.json`、`ENGINE-PROVENANCE.json`、生产插件或宿主。
+0.4.2 市场整理时，市场基准为 0.2.0；当时仅对未提交的 0.4.2 做文档与字面量元数据适配，未提升版本号，也未修改引擎、vendor、`package.json`、`ENGINE-PROVENANCE.json`、生产插件或宿主。
 
 | 文件 | 变化 |
 | --- | --- |
