@@ -2,6 +2,7 @@ import fsDefault from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { XHH_DIAGNOSTIC_VALUES } from './xiaoheihe-transport.js';
+import { DOUYIN_FAILURE_CODES } from './private-message-providers.js';
 
 export const ACCEPTANCE_FILE = 'dm-acceptance.json';
 export const ACCEPTANCE_MAX_EVENTS = 500;
@@ -28,9 +29,18 @@ export const ACCEPTANCE_ACTIONS = Object.freeze([
 const EVENT_SET = new Set(ACCEPTANCE_EVENTS);
 const PHASE_SET = new Set(ACCEPTANCE_PHASES);
 const ACTION_SET = new Set(ACCEPTANCE_ACTIONS);
-const DIAGNOSTIC_OPERATION_SET = new Set(XHH_DIAGNOSTIC_VALUES.operations);
-const DIAGNOSTIC_TRANSPORT_SET = new Set(XHH_DIAGNOSTIC_VALUES.transports);
-const DIAGNOSTIC_STAGE_SET = new Set(XHH_DIAGNOSTIC_VALUES.networkStages);
+const DIAGNOSTIC_OPERATION_SET = new Set([
+  ...XHH_DIAGNOSTIC_VALUES.operations,
+  'connect', 'send', 'receive', 'close', 'heartbeat', 'auth',
+]);
+const DIAGNOSTIC_TRANSPORT_SET = new Set([
+  ...XHH_DIAGNOSTIC_VALUES.transports,
+  'http', 'https', 'ws', 'wss', 'stream', 'sqlite',
+]);
+const DIAGNOSTIC_STAGE_SET = new Set([
+  ...XHH_DIAGNOSTIC_VALUES.networkStages,
+  'connect', 'handshake', 'open', 'message', 'ack', 'close', 'replay', 'persist',
+]);
 const MAX_DIAGNOSTIC_ELAPSED_MS = 24 * 60 * 60 * 1000;
 const MAX_DIAGNOSTIC_BYTES = 16 * 1024 * 1024;
 const COUNT_KEYS = new Set([
@@ -70,6 +80,7 @@ const KNOWN_ERROR_CODES = new Set([
   'XHH_LOGOUT', 'XHH_RECOVERED', 'XHH_CONFIG', 'XHH_STALE', 'XHH_ACCOUNT_INVALID',
   'XHH_CONTENT_INVALID', 'XHH_GROUP_INVALID', 'XHH_GROUP_UNAVAILABLE',
   'XHH_BINDING_INVALID', 'XHH_NOT_FOUND', 'XHH_PAGE_OUT_OF_RANGE', 'XHH_ERROR',
+  ...DOUYIN_FAILURE_CODES,
   'DM_RATE_LIMIT', 'DM_STALE',
 ]);
 const MASK_RE = /^(?:\*{3,}|\*{3}[A-Za-z0-9_-]{1,8})$/;
@@ -125,8 +136,8 @@ function sanitize(event, fields) {
     if (!FIELDS.has(key)) continue;
     if (value === undefined || value === null) continue;
     if (key === 'providerId') {
-      if (value !== 'xiaoheihe') return null;
-      out.providerId = 'xiaoheihe';
+      if (value !== 'xiaoheihe' && value !== 'douyin') return null;
+      out.providerId = value;
     } else if (key === 'phase') {
       if (!PHASE_SET.has(value)) return null;
       out.phase = value;

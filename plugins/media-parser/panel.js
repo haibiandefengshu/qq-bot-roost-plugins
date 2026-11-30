@@ -186,6 +186,9 @@ export function registerPanel(ctx, runtime) {
   route('POST', '/dm/providers/:provider/login/manual', async ({ params, body }) => (
     runtime.providerLoginManual(params.provider, body)
   ));
+  route('POST', '/dm/providers/:provider/verification/open', async ({ params }) => (
+    runtime.providerVerificationOpen(params.provider)
+  ));
   route('POST', '/dm/providers/:provider/login/logout', async ({ params }) => (
     runtime.providerLoginLogout(params.provider)
   ));

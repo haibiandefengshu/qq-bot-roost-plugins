@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>流媒体聚合解析管理</title>
 <style>
-:root{--card:var(--panel,#fffdfb);--ink:var(--text,#251d19);--line:var(--border,#e2dbd4);--accent:var(--primary,#af5504);--danger:var(--err,#b3382c);--surface:var(--panel-2,#f6f2ed);--soft:var(--panel-2,#f6f2ed)}
-*{box-sizing:border-box}html,body{background:transparent}body{margin:0;padding:0;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:25px;line-height:1.3;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:4px 0 10px}p{margin:6px 0 14px}.muted,small{color:var(--muted,#787069)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.badge{font-size:12px;background:var(--soft);color:var(--accent);padding:5px 10px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.wide{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{padding:12px;background:var(--surface);border-radius:8px}.metric strong{display:block;font-size:23px}.metric small{display:block}.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.actions{margin-top:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card);color:var(--ink)}button.primary{background:var(--soft);color:var(--ink);border-color:var(--accent)}button.danger{color:var(--danger)}button:disabled{opacity:.5;cursor:wait}input[type=text],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px}input[type=checkbox]{accent-color:var(--accent);margin-right:8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.fields label{display:block}.fields label>span{display:block;font-size:12px;color:var(--muted,#787069);margin-bottom:4px}.toggle{display:flex!important;align-items:center;min-height:30px}.toggle span{display:inline!important;color:var(--ink)!important;font-size:14px!important}.full{grid-column:1/-1}textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}.preview-input{font-family:inherit;font-size:14px;min-height:76px}.notice{border-left:3px solid var(--warn,#a56300);background:var(--surface);padding:10px 13px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.error{color:var(--danger)}.success{color:var(--accent)}#feedback{position:sticky;top:0;z-index:2;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;margin-bottom:14px;display:none}.platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.platform{display:flex;flex-direction:column;gap:4px}.platform label{font-size:13px}.platform small{font-size:11px}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top}th{color:var(--muted,#787069);font-weight:500}td.url{min-width:160px;max-width:360px;overflow-wrap:anywhere}.status-line{white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:12px/1.6 ui-monospace,Consolas,monospace}details{margin-top:12px}summary{cursor:pointer;color:var(--accent)}#preview-result .item{padding:8px 10px;background:var(--surface);border-radius:6px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:12px ui-monospace,Consolas,monospace}hr{border:0;border-top:1px solid var(--line);margin:16px 0}[hidden]{display:none!important}
+:root{--card:var(--panel,#fffdfb);--ink:var(--text,#251d19);--line:var(--border,#e2dbd4);--accent-ink:var(--primary-text,var(--primary,#af5504));--accent-soft:var(--primary-soft,var(--panel-2,#f6f2ed));--accent-fill:var(--primary-fill,var(--primary,#af5504));--accent-fill-hover:var(--primary-fill-hover,var(--primary-hover,var(--primary,#af5504)));--accent-on-fill:var(--primary-ink,#fff);--danger:var(--err,#b3382c);--success-ink:var(--ok,#2f7a3f);--surface:var(--panel-2,#f6f2ed);--notice-bg:var(--warn-soft,var(--panel-2,#f6f2ed));--notice-border:var(--warn-border,var(--border,#e2dbd4))}
+*{box-sizing:border-box}html,body{background:transparent}body{margin:0;padding:0;color:var(--ink);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:1180px;margin:auto;padding:24px}h1{font-size:25px;line-height:1.3;margin:0 0 6px}h2{font-size:17px;margin:0 0 14px}h3{font-size:15px;margin:4px 0 10px}p{margin:6px 0 14px}.muted,small{color:var(--muted,#787069)}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.badge{font-size:12px;background:var(--accent-soft);color:var(--accent-ink);padding:5px 10px;border-radius:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px}.wide{grid-column:1/-1}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{padding:12px;background:var(--surface);border-radius:8px}.metric strong{display:block;font-size:23px}.metric small{display:block}.row,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.actions{margin-top:14px}button,input,select,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:7px 12px;background:var(--card);color:var(--ink)}button.primary{background:var(--accent-fill);color:var(--accent-on-fill);border-color:var(--accent-ink)}button.primary:hover:not(:disabled){background:var(--accent-fill-hover);color:var(--accent-on-fill)}button.danger{color:var(--danger)}button:disabled{opacity:.5;cursor:wait}input[type=text],input[type=number],input[type=password],select,textarea{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:8px}input[type=checkbox]{accent-color:var(--accent-ink);margin-right:8px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 18px}.fields label{display:block}.fields label>span{display:block;font-size:12px;color:var(--muted,#787069);margin-bottom:4px}.toggle{display:flex!important;align-items:center;min-height:30px}.toggle span{display:inline!important;color:var(--ink)!important;font-size:14px!important}.full{grid-column:1/-1}textarea{min-height:150px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}.preview-input{font-family:inherit;font-size:14px;min-height:76px}.notice{border-left:3px solid var(--notice-border);background:var(--notice-bg);padding:10px 13px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.error{color:var(--danger)}.success{color:var(--success-ink)}#feedback{position:sticky;top:0;z-index:2;padding:10px 14px;border:1px solid var(--line);background:var(--card);border-radius:8px;margin-bottom:14px;display:none}.platforms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.platform{display:flex;flex-direction:column;gap:4px}.platform label{font-size:13px}.platform small{font-size:11px}.scroll{overflow:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:9px 7px;text-align:left;vertical-align:top}th{color:var(--muted,#787069);font-weight:500}td.url{min-width:160px;max-width:360px;overflow-wrap:anywhere}.status-line{white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:320px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font:12px/1.6 ui-monospace,Consolas,monospace}details{margin-top:12px}summary{cursor:pointer;color:var(--accent-ink)}#preview-result .item{padding:8px 10px;background:var(--surface);border-radius:6px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}code{font:12px ui-monospace,Consolas,monospace}hr{border:0;border-top:1px solid var(--line);margin:16px 0}[hidden]{display:none!important}
 .section{padding:0;overflow:hidden}
 .section>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 20px;font-size:17px;font-weight:600;color:var(--ink);outline-offset:2px}
 .section>summary::-webkit-details-marker{display:none}
-.section>summary::before{content:'▸';color:var(--accent);font-size:13px;flex:0 0 auto}
+.section>summary::before{content:'▸';color:var(--accent-ink);font-size:13px;flex:0 0 auto}
 .section[open]>summary::before{content:'▾'}
 .section>summary .summary-title{flex:1 1 auto;min-width:0}
-.section>summary .summary-note{flex:0 1 auto;font-weight:400;font-size:12px;color:var(--muted,#787069);text-align:right;overflow-wrap:anywhere}.section>summary .badge{color:var(--accent)}
+.section>summary .summary-note{flex:0 1 auto;font-weight:400;font-size:12px;color:var(--muted,#787069);text-align:right;overflow-wrap:anywhere}.section>summary .badge{color:var(--accent-ink)}
 .section-body{padding:0 20px 20px}
 .dm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .provider-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
@@ -22,14 +22,13 @@
 .shortcut{white-space:nowrap}
 @media(max-width:850px){.platforms{grid-template-columns:repeat(3,minmax(0,1fr))}.grid,.dm-grid{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:500px){main{padding:14px}.top{align-items:flex-start;flex-direction:column}.fields,.dm-grid{grid-template-columns:1fr}.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:15px}.section>summary{padding:14px 15px}.section-body{padding:0 15px 16px}.section>summary{flex-wrap:wrap}.section>summary .summary-note{text-align:left}}
-@supports(background:color-mix(in srgb,white,transparent)){:root{--card:color-mix(in srgb,var(--panel,#fffdfb) 86%,transparent);--surface:color-mix(in srgb,var(--panel-2,#f6f2ed) 80%,transparent);--soft:color-mix(in srgb,var(--primary,#af5504) 14%,var(--panel,#fffdfb) 86%)}}
 </style>
 </head>
 <body>
 <main>
   <div class="top">
     <div><h1>流媒体聚合解析</h1><div class="muted">分享链接 → 本机解析 → 当前会话有序投递</div></div>
-    <div class="row"><button id="shortcut-access" class="shortcut" type="button">平台接入</button><span class="badge">Roost 原生插件 · v0.4.3</span></div>
+    <div class="row"><button id="shortcut-access" class="shortcut" type="button">平台接入</button><span class="badge">Roost 原生插件 · v0.5.0</span></div>
   </div>
   <div id="feedback" role="status"></div>
 
@@ -55,13 +54,14 @@
   <details class="card section" id="dm-card">
     <summary id="access-summary"><span class="summary-title">平台接入与私信提醒</span><span id="dm-badge" class="badge summary-note">读取中</span><span id="access-summary-status" class="summary-note">读取中</span></summary>
     <div class="section-body">
-      <p class="muted">支持B站与小黑盒私信提醒，登录后可启用，并选择接收目标。两个平台的能力、检查、冷却和接收设置相互独立；切换平台只改变当前管理视图，不启停监听、不退出登录、不重建基线。</p>
+      <p class="muted">支持B站、小黑盒与抖音私信提醒；登录后可启用，并选择接收目标。三个平台的能力、检查、冷却和接收设置相互独立；切换平台只改变当前管理视图，不启停监听、不退出登录、不重建基线。</p>
       <div class="muted" id="dm-native-note">首次启用会建立历史基线，只提醒之后的新私信；读取可能影响未读状态。请勿把页面状态当作“全部私信已同步”。</div>
       <div class="provider-bar">
         <label for="dm-provider-select"><strong>接入平台</strong></label>
         <select id="dm-provider-select" aria-label="接入平台"></select>
         <span id="dm-provider-capability" class="muted"></span>
       </div>
+      <div id="dm-douyin-note" class="notice" hidden>抖音私信提醒支持扫码登录和入站私信接收，不提供 Cookie、密码或短信登录入口；扫码后如需安全验证，可按页面提示生成验证页。Node 运行时路径可在下方高级设置中填写；运行时不满足只影响抖音。</div>
       <div id="dm-provider-unavailable" class="notice" hidden></div>
       <div class="dm-grid">
         <div>
@@ -74,6 +74,13 @@
           </div>
           <div id="dm-login-status" class="status-line muted" style="margin-top:10px">读取中</div>
           <div id="dm-qr"></div>
+          <div id="dm-verification-actions" hidden style="margin-top:10px">
+            <button id="dm-verification-open" type="button">生成安全验证页</button>
+          </div>
+          <div id="dm-verification-panel" hidden style="margin-top:10px">
+            <p class="muted">请复制下面地址到本机浏览器打开，按抖音提示完成验证后返回此页。</p>
+            <input id="dm-verification-url" type="text" readonly spellcheck="false" style="width:100%">
+          </div>
           <form id="dm-manual-form">
             <label><span>手动 Cookie（保存后清空输入，不回显）</span><input type="password" id="dm-manual-cookie" autocomplete="new-password" spellcheck="false" placeholder="粘贴后保存，不会在页面再次显示"></label>
             <div class="actions"><button id="dm-manual-save" class="primary" type="submit">保存 Cookie</button><small>仅保存到当前平台凭据；不会自动启用提醒。</small></div>
@@ -83,10 +90,18 @@
           <h3>提醒与接收</h3>
           <form id="dm-config-form"><div class="fields">
             <label class="toggle"><input type="checkbox" name="enabled" id="dm-enabled"><span>启用私信提醒</span></label>
-            <label><span>轮询间隔秒（180–3600）</span><input type="number" name="pollSeconds" id="dm-poll-seconds" min="180" max="3600" step="30"></label>
+            <label id="dm-poll-field"><span id="dm-poll-label">轮询间隔秒（180–3600）</span><input type="number" name="pollSeconds" id="dm-poll-seconds" min="180" max="3600" step="30"></label>
             <label class="toggle" id="dm-system-field"><input type="checkbox" name="includeSystem" id="dm-include-system"><span>纳入已支持的系统私信</span></label>
           </div><div class="actions"><button id="dm-config-save" class="primary" type="submit">保存私信设置</button><button id="dm-check" type="button">立即检查</button><button id="dm-test" type="button">发送测试通知</button></div></form>
           <div id="dm-effective" class="status-line muted" style="margin-top:12px">读取中</div>
+          <details id="dm-douyin-advanced" hidden>
+            <summary>抖音高级设置</summary>
+            <div class="fields">
+              <label class="full"><span>Node 运行时路径（留空自动查找）</span><input type="text" id="dm-node-path" autocomplete="off" spellcheck="false" placeholder="例如 C:\Program Files\nodejs\node.exe"></label>
+            </div>
+            <div class="actions"><button id="dm-node-save" type="button">保存 Node 路径</button><small>只保存路径，不会自动下载或升级 Node；运行时不满足时其他平台继续工作。</small></div>
+            <p id="dm-node-status" class="muted">保存后下一次启动抖音接入进程时生效。</p>
+          </details>
           <div id="dm-target-panel" class="notice" style="margin-top:14px">
             <label class="toggle"><input type="checkbox" id="dm-send-to-group"><span>发送到群</span></label>
             <p class="muted">勾选后，之后的自动私信提醒只发送到所选群，不再重复发送到主人私聊；主人绑定和管理命令仍保留在 QQ 私聊。群目标按当前平台单独保存。</p>
@@ -213,7 +228,7 @@ const apiBase = '/api/plugins/media-parser/r';
 const token = new URLSearchParams(location.search).get('pt') || '';
 const bot = new URLSearchParams(location.search).get('bot') || '';
 const $ = (id) => document.getElementById(id);
-const PROVIDER_IDS = ['bilibili', 'xiaoheihe'];
+const PROVIDER_IDS = ['bilibili', 'xiaoheihe', 'douyin'];
 const PROVIDER_FALLBACKS = {
   bilibili: {
     id: 'bilibili', label: 'B站', enabled: false, status: 'disabled', statusText: '未启用',
@@ -222,6 +237,10 @@ const PROVIDER_FALLBACKS = {
   xiaoheihe: {
     id: 'xiaoheihe', label: '小黑盒', enabled: false, status: 'unavailable', statusText: '未启用',
     capabilities: { supportsPrivateMessages: true, supportsQrLogin: true, supportsManualLogin: true, verified: true, available: true, transport: 'poll' }
+  },
+  douyin: {
+    id: 'douyin', label: '抖音', enabled: false, status: 'unavailable', statusText: '未启用',
+    capabilities: { supportsPrivateMessages: true, supportsQrLogin: true, supportsManualLogin: false, verified: true, available: false, transport: 'stream' }
   }
 };
 let providerList = PROVIDER_IDS.map((id) => cloneProvider(PROVIDER_FALLBACKS[id]));
@@ -229,6 +248,7 @@ let providerSignature = '';
 let selectedProviderId = readPreferredProvider();
 let viewGeneration = 0;
 let accountRevision = 0;
+let verificationViewRevision = 0;
 let formProvider = null;
 let currentPage = 1;
 let totalPages = 1;
@@ -270,6 +290,10 @@ const dmStateLabels = {
   initializing: '初始化中', watching: '监听中', watching_limited: '监听中（范围受限）',
   catching_up: '追赶中', backoff: '退避中', paused_capacity: '容量暂停',
   paused: '安全暂停', unavailable: '不可用', error: '错误'
+};
+const connectionStateLabels = {
+  idle: '未连接', connecting: '连接中', online: '在线', offline: '离线',
+  recovering: '恢复中', challenge: '需验证', error: '连接错误'
 };
 function cloneProvider(provider) {
   const caps = provider && provider.capabilities ? provider.capabilities : {};
@@ -348,6 +372,11 @@ function unavailableReason(providerId) {
   if (info.id === 'xiaoheihe') {
     return '小黑盒原生模块尚未就绪；页面不会伪造成功，也不会自动请求上游。';
   }
+  if (info.id === 'douyin') {
+    return textValue(info.capabilities.transport) === 'stream'
+      ? '抖音运行时尚未就绪；可在抖音高级设置中填写 Node 路径，其他平台继续工作。'
+      : '抖音运行时尚未就绪；可查看运行环境和 Node 路径设置。';
+  }
   return '该平台的私信能力当前不可用。';
 }
 function safeServerVersion(status) {
@@ -373,6 +402,7 @@ function noteServerVersion(providerId, version) {
   if (!Number.isFinite(version) || version <= 0) return false;
   const known = serverAccountVersion.get(providerId) || 0;
   if (version <= known) return false;
+  if (providerId === selectedProviderId) clearVerificationPanel();
   serverAccountVersion.set(providerId, Math.floor(version));
   currentActionEpoch.set(providerId, (currentActionEpoch.get(providerId) || 0) + 1);
   return true;
@@ -511,7 +541,7 @@ function clearAcceptance() {
 function syncAcceptanceVisibility() {
   const box = $('dm-acceptance');
   if (!box) return;
-  const show = selectedProviderId === 'xiaoheihe';
+  const show = selectedProviderId === 'xiaoheihe' || selectedProviderId === 'douyin';
   box.hidden = !show;
   if (!show) {
     box.open = false;
@@ -556,7 +586,7 @@ function renderAcceptance(data, providerId, capture) {
 }
 async function loadAcceptance(providerId, capture) {
   const provider = providerId || selectedProviderId;
-  if (provider !== selectedProviderId || provider !== 'xiaoheihe') return null;
+  if (provider !== selectedProviderId || (provider !== 'xiaoheihe' && provider !== 'douyin')) return null;
   const lock = capture || captureView(provider, 'acceptance');
   try {
     const data = await providerRequest(provider, {
@@ -600,6 +630,22 @@ function syncSystemMessageField(providerId) {
   if (input) input.disabled = !supported || actionOwners.has(input);
   return supported;
 }
+function syncDouyinFields(providerId) {
+  const isDouyin = providerId === 'douyin';
+  const advanced = $('dm-douyin-advanced');
+  if (advanced) advanced.hidden = !isDouyin;
+  const note = $('dm-douyin-note');
+  if (note) note.hidden = !isDouyin;
+  const label = $('dm-poll-label');
+  if (label) {
+    label.textContent = isDouyin
+      ? '恢复检查间隔秒（180–3600）'
+      : '轮询间隔秒（180–3600）';
+  }
+  const manualForm = $('dm-manual-form');
+  if (manualForm) manualForm.hidden = providerId === 'douyin';
+  return isDouyin;
+}
 function applyControlState() {
   const caps = providerInfo(selectedProviderId).capabilities;
   const privateOk = supportsPrivate(selectedProviderId);
@@ -616,7 +662,10 @@ function applyControlState() {
   setActionDisabled($('dm-groups-refresh'), !privateOk);
   setActionDisabled($('dm-target-save'), !privateOk);
   setActionDisabled($('dm-send-to-group'), !privateOk);
+  setActionDisabled($('dm-node-save'), selectedProviderId !== 'douyin');
+  setActionDisabled($('dm-node-path'), selectedProviderId !== 'douyin');
   syncSystemMessageField(selectedProviderId);
+  syncDouyinFields(selectedProviderId);
   updateGroupControls();
 }
 function renderProviderChrome() {
@@ -684,23 +733,61 @@ function loginExpiryText(state, expiresAt) {
 function loginRetryWaitText(login) {
   const ms = Number(login && login.retryAfterMs);
   if (!Number.isFinite(ms) || ms <= 0) return '';
-  if (login.errorCode !== 'XHH_COOLDOWN' && login.errorCode !== 'XHH_BUDGET') return '';
+  if (!['XHH_COOLDOWN', 'XHH_BUDGET', 'DY_COOLDOWN', 'DY_BUDGET'].includes(login.errorCode)) return '';
   const seconds = Math.max(1, Math.round(Math.min(ms, 86_400_000) / 1000));
   return ' · 剩余等待约 ' + seconds + ' 秒';
+}
+function verificationPending(login) {
+  return Boolean(login && login.verificationKind === 'qr-mfa'
+    && login.verificationAvailable === true);
+}
+const verificationUrlLiteralRe = /^http:\/\/127\.0\.0\.1:(\d{1,5})\/\?token=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
+function literalVerificationUrl(value) {
+  if (typeof value !== 'string' || !value || value.length > 2048
+    || /[\u0000-\u001f\u007f]/.test(value)) return '';
+  const match = verificationUrlLiteralRe.exec(value);
+  if (!match) return '';
+  const port = Number(match[1]);
+  if (!Number.isSafeInteger(port) || port < 1024 || port > 65535
+    || String(port) !== match[1]) return '';
+  return value;
+}
+function clearVerificationPanel() {
+  verificationViewRevision += 1;
+  $('dm-verification-actions').hidden = true;
+  $('dm-verification-panel').hidden = true;
+  $('dm-verification-url').value = '';
+}
+function renderVerification(login, providerId) {
+  const supported = providerId === 'douyin' && verificationPending(login);
+  if (!supported) {
+    clearVerificationPanel();
+    return;
+  }
+  $('dm-verification-actions').hidden = false;
+  $('dm-verification-open').textContent = '生成安全验证页';
 }
 function renderLogin(payload, providerId, capture) {
   if (viewStale(capture)) return;
   const login = payload && payload.login && typeof payload.login === 'object' ? payload.login : payload;
   if (!login || typeof login !== 'object') return;
   const info = providerInfo(providerId);
-  const state = loginStateLabels[login.state] || '不可用';
+  const verification = login.verificationKind === 'qr-mfa'
+    || login.verificationKind === 'other';
+  const state = verification ? '需安全验证' : (loginStateLabels[login.state] || '不可用');
   const expiry = loginExpiryText(login.state, login.expiresAt);
   const wait = loginRetryWaitText(login);
   const error = textValue(login.errorSummary) ? ' · ' + login.errorSummary : '';
-  $('dm-login-status').textContent = '登录：' + state + expiry + wait + error;
+  const guidance = verification && login.verificationKind === 'other'
+    ? ' · 请在官方抖音客户端完成安全验证后返回此页重新扫码。' : '';
+  $('dm-login-status').textContent = '登录：' + state + expiry + wait + error + guidance;
+  renderVerification(login, providerId);
   if (typeof login.pngDataUrl === 'string' && login.pngDataUrl) showQr(login.pngDataUrl, info.label);
   else if (['success', 'expired', 'cancelled', 'error', 'missing', 'invalid', 'idle', 'unavailable'].includes(login.state)) showQr(null);
-  const active = ['starting', 'waiting', 'scanned'].includes(login.state) && info.capabilities.supportsQrLogin;
+  const active = (['starting', 'waiting', 'scanned'].includes(login.state)
+    || login.verificationKind === 'qr-mfa' || login.verificationKind === 'other')
+    && info.capabilities.supportsQrLogin
+    && !['success', 'expired', 'cancelled', 'missing', 'invalid'].includes(login.state);
   if (active) ensureQrTimer(providerId);
   else clearQrTimer();
 }
@@ -760,6 +847,25 @@ function statusLines(status, providerId) {
       (discovery.gap === true ? '；存在缺口' : ''),
     '迁移：' + migrationText(status, providerId)
   ];
+  if (providerId === 'douyin') {
+    const connection = status.connection && typeof status.connection === 'object' ? status.connection : {};
+    const preflight = status.preflight && typeof status.preflight === 'object' ? status.preflight : {};
+    const connectionLabel = connectionStateLabels[connection.state] || '未连接';
+    lines.push('长连接：' + connectionLabel + '；链路：' + (connection.online === true ? '在线' : '离线') +
+      '；上次消息：' + timeText(connection.lastMessageAt) +
+      '；上次完整恢复：' + timeText(connection.lastRecoveryAt) +
+      '；下次允许重连：' + timeText(connection.nextReconnectAt || nextAllowed));
+    if (preflight.available === true) {
+      const code = textValue(preflight.code);
+      const safeCode = /^DY_[A-Z0-9_]{1,40}$/.test(code) ? code : '—';
+      lines.push('运行环境：' + (preflight.ok === true ? '满足' : '不满足') +
+        '；检查码：' + safeCode +
+        (textValue(preflight.nodeVersion) ? '；Node ' + textValue(preflight.nodeVersion) : '') +
+        '；SQLite：' + (preflight.sqlite === true ? '可用' : '不可用') +
+        '；SDK：' + (preflight.sdk === true ? '已加载' : '未加载'));
+    }
+    lines.push('登录状态来自二维码/会话检查；长连接状态单独显示，两者不能互相代替。');
+  }
   return lines.join('\n');
 }
 function applyProviderStatus(raw, providerId, options) {
@@ -982,6 +1088,7 @@ function setNested(target, keys, value) {
 async function loadConfig() {
   const data = await api('/config');
   fillForm($('settings-form'), data.config); fillForm($('engine-form'), data.config);
+  $('dm-node-path').value = textValue(data.config.douyinDmNodePath);
   $('advanced').value = JSON.stringify(data.advanced,null,2);
   fillCredentials(data.credentials || {});
   $('restart-notice').hidden = !data.restartRequired;
@@ -1104,6 +1211,7 @@ function onProviderChange() {
   accountRevision += 1;
   savePreferredProvider(next);
   clearQrTimer();
+  clearVerificationPanel();
   dmGroups = [];
   formProvider = null;
   $('dm-manual-cookie').value = '';
@@ -1266,7 +1374,7 @@ $('dm-acceptance').addEventListener('toggle', () => {
 });
 $('dm-acceptance-refresh').addEventListener('click', () => {
   const providerId = selectedProviderId;
-  if (providerId !== 'xiaoheihe') { feedback('验收记录仅适用于小黑盒。', true); return; }
+  if (providerId !== 'xiaoheihe' && providerId !== 'douyin') { feedback('验收记录仅适用于小黑盒或抖音。', true); return; }
   loadAcceptance(providerId, captureView(providerId, 'acceptance')).catch(() => {});
 });
 $('logs-section').addEventListener('toggle', () => {
@@ -1282,6 +1390,7 @@ $('dm-login-start').addEventListener('click', () => {
   const providerId = selectedProviderId;
   const info = providerInfo(providerId);
   if (!supportsPrivate(providerId) || !info.capabilities.supportsQrLogin) { feedback(unavailableReason(providerId),true); return; }
+  clearVerificationPanel();
   const capture = beginAction(providerId);
   runAction($('dm-login-start'), capture, async () => {
     const data = await providerRequest(providerId, {
@@ -1304,6 +1413,7 @@ $('dm-login-start').addEventListener('click', () => {
 $('dm-login-cancel').addEventListener('click', () => {
   const providerId = selectedProviderId;
   if (!supportsPrivate(providerId) || !providerInfo(providerId).capabilities.supportsQrLogin) { feedback(unavailableReason(providerId),true); return; }
+  clearVerificationPanel();
   const capture = beginAction(providerId);
   runAction($('dm-login-cancel'), capture, async () => {
     const data = await providerRequest(providerId, {
@@ -1313,6 +1423,33 @@ $('dm-login-cancel').addEventListener('click', () => {
     if (viewStale(capture)) return;
     renderLogin(data, providerId, capture);
     feedback('扫码会话已取消。');
+  });
+});
+$('dm-verification-open').addEventListener('click', () => {
+  const providerId = selectedProviderId;
+  if (providerId !== 'douyin' || !supportsPrivate(providerId)) {
+    feedback('当前平台不支持安全验证页。', true);
+    return;
+  }
+  const capture = beginAction(providerId);
+  const verificationRevision = verificationViewRevision;
+  runAction($('dm-verification-open'), capture, async () => {
+    const data = await providerRequest(providerId, {
+      method: 'POST', suffix: '/verification/open', body: {}
+    });
+    if (viewStale(capture)) return;
+    if (verificationRevision !== verificationViewRevision) return;
+    const url = literalVerificationUrl(data && typeof data.url === 'string' ? data.url : '');
+    if (!url) {
+      if (verificationRevision === verificationViewRevision) {
+        clearVerificationPanel();
+        feedback('安全验证页暂不可用，请重新扫码后再试。', true);
+      }
+      return;
+    }
+    $('dm-verification-url').value = url;
+    $('dm-verification-panel').hidden = false;
+    feedback('安全验证页已生成；请按页面提示复制地址并在本机浏览器打开。');
   });
 });
 $('dm-login-inspect').addEventListener('click', () => {
@@ -1333,6 +1470,7 @@ $('dm-login-logout').addEventListener('click', () => {
   const providerId = selectedProviderId;
   const caps = providerInfo(providerId).capabilities;
   if (!supportsPrivate(providerId) || !(caps.supportsManualLogin || caps.supportsQrLogin)) { feedback(unavailableReason(providerId),true); return; }
+  clearVerificationPanel();
   const capture = beginAction(providerId);
   runAction($('dm-login-logout'), capture, async () => {
     const data = await providerRequest(providerId, {
@@ -1375,7 +1513,9 @@ $('dm-config-form').addEventListener('submit', (event) => {
   withButton(event.currentTarget, async () => {
     const values = formValues($('dm-config-form'));
     const includeSystem = providerId === 'bilibili' && values.includeSystem === true;
-    const config = { enabled: values.enabled === true, pollSeconds: values.pollSeconds };
+    const config = { enabled: values.enabled === true };
+    if (providerId === 'douyin') config.recoveryIntervalSeconds = values.pollSeconds;
+    else config.pollSeconds = values.pollSeconds;
     if (providerId === 'bilibili') config.includeSystem = includeSystem;
     const body = { config };
     const data = await providerRequest(providerId, {
@@ -1394,6 +1534,25 @@ $('dm-config-form').addEventListener('submit', (event) => {
     else await loadProviderStatus(providerId, capture, { fillForm: true });
     feedback('私信设置已保存。');
   }, capture);
+});
+$('dm-node-save').addEventListener('click', () => {
+  const providerId = selectedProviderId;
+  if (providerId !== 'douyin') { feedback('Node 路径只适用于抖音。', true); return; }
+  const capture = beginAction(providerId);
+  runAction($('dm-node-save'), capture, async () => {
+    const nodePath = $('dm-node-path').value.trim();
+    const data = await providerRequest(providerId, {
+      method: 'PUT', suffix: '/config', body: { config: { nodePath } }
+    });
+    if (viewStale(capture)) return;
+    $('dm-node-path').value = nodePath;
+    $('dm-node-status').textContent = nodePath
+      ? '已保存 Node 路径；下一次启动抖音接入进程时生效。'
+      : '已清空 Node 路径；将按默认查找规则检查兼容运行时。';
+    if (data.dm) applyProviderStatus(data.dm, providerId, { fillForm: true });
+    else await loadProviderStatus(providerId, capture, { fillForm: true });
+    feedback('抖音 Node 路径已保存。');
+  });
 });
 $('dm-check').addEventListener('click', () => {
   const providerId = selectedProviderId;

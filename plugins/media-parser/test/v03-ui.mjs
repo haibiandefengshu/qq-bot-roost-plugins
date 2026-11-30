@@ -49,7 +49,7 @@ function makeStorageHarness(botQuery) {
     .map(extractFunction).join('\n');
   const api = new Function('window', 'bot', 'PROVIDER_IDS', source +
     '\nreturn { storageKeyForBot, readPreferredProvider, savePreferredProvider };')(
-    fakeWindow, botQuery, ['bilibili', 'xiaoheihe']);
+    fakeWindow, botQuery, ['bilibili', 'xiaoheihe', 'douyin']);
   return { api, store, writes };
 }
 
@@ -59,7 +59,8 @@ function makeEpochHarness() {
     viewGeneration: 1,
     accountRevision: 0,
     readSequence: 0,
-    actionSequence: 0
+    actionSequence: 0,
+    verificationClears: 0
   };
   const latestReadSequence = new Map();
   const latestActionSequence = new Map();
@@ -72,9 +73,10 @@ function makeEpochHarness() {
     .replace(/\baccountRevision\b/g, 'state.accountRevision')
     .replace(/\breadSequence\b/g, 'state.readSequence')
     .replace(/\bactionSequence\b/g, 'state.actionSequence');
-  const api = new Function('state', 'latestReadSequence', 'latestActionSequence', 'currentActionEpoch', 'serverAccountVersion', source +
+  const api = new Function('state', 'latestReadSequence', 'latestActionSequence', 'currentActionEpoch', 'serverAccountVersion', 'clearVerificationPanel', source +
     '\nreturn { safeServerVersion, isOlderServerVersion, noteServerVersion, captureView, beginAction, viewStale, readStale };')(
-    state, latestReadSequence, latestActionSequence, currentActionEpoch, serverAccountVersion);
+    state, latestReadSequence, latestActionSequence, currentActionEpoch, serverAccountVersion,
+    () => { state.verificationClears += 1; });
   return { api, state };
 }
 
@@ -104,25 +106,35 @@ function makeSystemFieldHarness() {
 
 function makeRenderLoginHarness() {
   const status = { textContent: '' };
+  const elements = {
+    'dm-login-status': status,
+    'dm-verification-actions': { hidden: true },
+    'dm-verification-panel': { hidden: true },
+    'dm-verification-url': { value: '' },
+    'dm-verification-open': { textContent: '' }
+  };
   const calls = { qr: [], ensure: 0, clear: 0 };
   const labels = {
     idle: '未开始', starting: '生成中', waiting: '等待扫码', scanned: '已扫码待确认',
     success: '已登录', expired: '已过期', cancelled: '已取消', error: '错误',
     missing: '未登录', valid: '有效', invalid: '已失效', unavailable: '不可用'
   };
-  const source = ['loginExpiryText', 'loginRetryWaitText', 'renderLogin'].map(extractFunction).join('\n');
+  const source = 'let verificationViewRevision = 0;\n' + [
+    'loginExpiryText', 'loginRetryWaitText', 'verificationPending',
+    'clearVerificationPanel', 'renderVerification', 'renderLogin'
+  ].map(extractFunction).join('\n');
   const api = new Function('viewStale', 'providerInfo', 'loginStateLabels', 'textValue', '$', 'showQr', 'ensureQrTimer', 'clearQrTimer',
     source + '\nreturn { renderLogin, loginExpiryText };')(
     () => false,
     () => ({ label: 'B站', capabilities: { supportsQrLogin: true } }),
     labels,
     (value) => typeof value === 'string' ? value : '',
-    (id) => id === 'dm-login-status' ? status : null,
+    (id) => elements[id] || null,
     (url) => { calls.qr.push(url); },
     () => { calls.ensure += 1; },
     () => { calls.clear += 1; }
   );
-  return { ...api, status, calls };
+  return { ...api, status, calls, elements };
 }
 
 test('page has the ten planned top-level sections in order with only three expanded', () => {
@@ -144,8 +156,8 @@ test('page has the ten planned top-level sections in order with only three expan
   assert.match(html, /id="platforms-section"[\s\S]*id="save-platforms"[\s\S]*id="logs-section"/);
 });
 
-test('page displays plugin 0.4.3 and does not retain obsolete baseline text', () => {
-  assert.match(html, /v0\.4\.3/);
+test('page displays plugin 0.5.0 and does not retain obsolete baseline text', () => {
+  assert.match(html, /v0\.5\.0/);
   assert.equal(html.includes('v0.2.0'), false);
   assert.doesNotMatch(html, /验收中/);
   assert.match(html, /读取可能影响未读状态/);
@@ -212,6 +224,36 @@ test('server account/session versions reject late older responses', () => {
   assert.equal(harness.api.isOlderServerVersion('bilibili', 5), false);
   assert.equal(harness.api.readStale(read), true);
   assert.equal(harness.api.viewStale(action), true);
+  assert.equal(harness.state.verificationClears, 1);
+  harness.api.noteServerVersion('bilibili', 5);
+  assert.equal(harness.state.verificationClears, 1);
+  harness.api.noteServerVersion('douyin', 6);
+  assert.equal(harness.state.verificationClears, 1);
+});
+
+test('verification view clears its URL on completion and expiry while polling until terminal status', () => {
+  const h = makeRenderLoginHarness();
+  h.renderLogin({
+    state: 'error', verificationKind: 'qr-mfa', verificationAvailable: true,
+  }, 'douyin', {});
+  assert.equal(h.elements['dm-verification-actions'].hidden, false);
+  h.elements['dm-verification-url'].value = 'private local verification address';
+  h.elements['dm-verification-panel'].hidden = false;
+  const pollingBeforeCompletion = h.calls.ensure;
+
+  h.renderLogin({
+    state: 'error', verificationKind: 'qr-mfa', verificationAvailable: false,
+  }, 'douyin', {});
+  assert.equal(h.elements['dm-verification-url'].value, '');
+  assert.equal(h.elements['dm-verification-panel'].hidden, true);
+  assert.equal(h.elements['dm-verification-actions'].hidden, true);
+  assert.ok(h.calls.ensure > pollingBeforeCompletion);
+
+  h.elements['dm-verification-url'].value = 'stale local verification address';
+  h.renderLogin({ state: 'expired' }, 'douyin', {});
+  assert.equal(h.elements['dm-verification-url'].value, '');
+  assert.equal(h.elements['dm-verification-actions'].hidden, true);
+  assert.ok(h.calls.clear > 0);
 });
 
 test('delayed action completion re-applies current capabilities and never unlocks a newer owner', async () => {
@@ -367,7 +409,7 @@ test('page preserves original forms, maintenance and group target controls', () 
   ]) {
     assert.ok(html.includes('id="' + id + '"'), 'kept #' + id);
   }
-  assert.match(html, /支持B站与小黑盒私信提醒/);
+  assert.match(html, /支持B站、小黑盒与抖音私信提醒/);
   assert.match(html, /<div class="muted" id="dm-native-note">首次启用会建立历史基线/);
   assert.match(html, /\/解析 私信 绑定/);
 });
