@@ -2,7 +2,7 @@
   "schema": 4,
   "repo": "roost-qq/qq-bot-roost-plugins",
   "branch": "main",
-  "updated": "2026-11-29",
+  "updated": "2026-11-30",
   "plugins": [
     {
       "id": "ai-native",
@@ -409,14 +409,14 @@
     {
       "id": "media-parser",
       "name": "流媒体聚合解析",
-      "version": "0.4.3",
-      "description": "自动解析分享链接，可选 B 站与小黑盒私信提醒；默认不调用模型",
+      "version": "0.5.0",
+      "description": "自动解析分享链接，可选 B 站、小黑盒与抖音私信提醒；默认不调用模型",
       "tags": [],
       "frameworkVersion": ">=1.1.5",
       "runtime": "node",
       "path": "plugins/media-parser",
-      "sha256": "a94c88feef34b9cb3e6993da59de310604c80f08a67d8a9d805346af7c82198a",
-      "sha256_v2": "bde7616e5956545e5d8e3b16782a696d456caa928b143a65c759a574bd13816f",
+      "sha256": "0ed8d4ffcef869f9d7967a20eb2ea5e4047dcc53b24d334bbf6cd278ca964e96",
+      "sha256_v2": "a0affaa74806794958a91acf08dac025a7c991d2b364949b865109f2fa197599",
       "verified": "official"
     },
     {

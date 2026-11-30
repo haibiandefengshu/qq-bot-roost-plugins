@@ -23,7 +23,7 @@ const ADAPTIVE_SUCCESS_STEP = 5;
 const RECOVERY_PROBE_TTL_MS = 15 * 60_000;
 const RECOVERY_FAILURE_LIMIT = 3;
 const PERSISTENT_REJECTION_LEVEL = 5;
-const PROVIDERS = Object.freeze(['bilibili', 'xiaoheihe']);
+const PROVIDERS = Object.freeze(['bilibili', 'xiaoheihe', 'douyin']);
 const PROVIDER_SET = new Set(PROVIDERS);
 const ACCOUNT_REF_RE = /^[a-f0-9]{32}$/;
 const CREDENTIAL_REF_RE = /^[a-f0-9]{32,64}$/;
@@ -393,20 +393,21 @@ export function classifyRequestFailure(error, {
   const retryAfterMs = Number.isFinite(value.retryAfterMs)
     ? Math.max(0, value.retryAfterMs) : 0;
   let kind = 'rejected';
-  if (code === 'BILI_CANCELLED' || code === 'XHH_CANCELLED'
+  if (code === 'BILI_CANCELLED' || code === 'XHH_CANCELLED' || code === 'DY_CANCELLED'
     || value.name === 'AbortError' || code === 'REQUEST_CANCELLED') kind = 'cancelled';
-  else if (code === 'BILI_RATE_LIMIT' || code === 'XHH_RATE_LIMIT'
+  else if (code === 'BILI_RATE_LIMIT' || code === 'XHH_RATE_LIMIT' || code === 'DY_RATE_LIMIT'
     || rateLimitStatuses.includes(status)) kind = 'rate_limit';
-  else if (code === 'BILI_AUTH' || code === 'XHH_AUTH') kind = 'auth';
-  else if (code === 'BILI_RISK' || code === 'XHH_RISK'
+  else if (code === 'BILI_AUTH' || code === 'XHH_AUTH' || code === 'DY_AUTH') kind = 'auth';
+  else if (code === 'BILI_RISK' || code === 'XHH_RISK' || code === 'DY_RISK'
     || (providerId === 'bilibili' && apiCode === -412)) kind = 'rejected';
-  else if (code === 'BILI_TIMEOUT' || code === 'XHH_TIMEOUT') kind = 'timeout';
-  else if (code === 'BILI_NETWORK' || code === 'XHH_NETWORK') kind = 'network';
-  else if (code === 'BILI_CHALLENGE' || code === 'XHH_CHALLENGE'
+  else if (code === 'BILI_TIMEOUT' || code === 'XHH_TIMEOUT' || code === 'DY_TIMEOUT'
+    || code === 'DY_DEADLINE') kind = 'timeout';
+  else if (code === 'BILI_NETWORK' || code === 'XHH_NETWORK' || code === 'DY_NETWORK') kind = 'network';
+  else if (code === 'BILI_CHALLENGE' || code === 'XHH_CHALLENGE' || code === 'DY_CHALLENGE'
     || challengeStatuses.includes(status)) kind = 'challenge';
-  else if ((code === 'BILI_HTTP' || code === 'XHH_HTTP') && status >= 500) kind = 'transient';
-  else if (code === 'BILI_RESPONSE' || code === 'XHH_RESPONSE') kind = 'response';
-  else if (code === 'BILI_API' || code === 'XHH_API') kind = 'api';
+  else if ((code === 'BILI_HTTP' || code === 'XHH_HTTP' || code === 'DY_HTTP') && status >= 500) kind = 'transient';
+  else if (code === 'BILI_RESPONSE' || code === 'XHH_RESPONSE' || code === 'DY_RESPONSE') kind = 'response';
+  else if (code === 'BILI_API' || code === 'XHH_API' || code === 'DY_API') kind = 'api';
   return { kind, retryAfterMs, status, apiCode, at: finiteTime(now) ?? Date.now() };
 }
 

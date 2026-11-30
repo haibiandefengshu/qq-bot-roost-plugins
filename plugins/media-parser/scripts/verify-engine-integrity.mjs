@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const EXPECTED = Object.freeze({
   schemaVersion: 1,
-  pluginVersion: '0.4.3',
+  pluginVersion: '0.5.0',
   engineProtocolVersion: '0.1.0',
   originalArchiveSha256: 'd75f10eba41d3c202696d3da7c5c5efce1135b39401fd4cf170075e37bba9c05',
   baselineVersion: '0.4.1',

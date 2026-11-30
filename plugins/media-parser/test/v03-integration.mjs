@@ -320,13 +320,15 @@ async function readJson(file) {
   return JSON.parse(await fs.readFile(file, 'utf8'));
 }
 
-test('fixed provider registry keeps two ids, fixed aliases, and honest capabilities', () => {
-  assert.deepEqual([...PRIVATE_MESSAGE_PROVIDER_IDS], ['bilibili', 'xiaoheihe']);
+test('fixed provider registry keeps three ids, fixed aliases, and honest capabilities', () => {
+  assert.deepEqual([...PRIVATE_MESSAGE_PROVIDER_IDS], ['bilibili', 'xiaoheihe', 'douyin']);
   assert.equal(resolvePrivateMessageProvider('B站').id, 'bilibili');
   assert.equal(resolvePrivateMessageProvider('哔哩哔哩').id, 'bilibili');
   assert.equal(resolvePrivateMessageProvider('bilibili').id, 'bilibili');
   assert.equal(resolvePrivateMessageProvider('小黑盒').id, 'xiaoheihe');
   assert.equal(resolvePrivateMessageProvider('heybox').id, 'xiaoheihe');
+  assert.equal(resolvePrivateMessageProvider('抖音').id, 'douyin');
+  assert.equal(resolvePrivateMessageProvider('dy').id, 'douyin');
   assert.equal(resolvePrivateMessageProvider('weibo'), null);
   assert.equal(getPrivateMessageProvider('constructor'), null);
   assert.equal(publicProviderCapabilities('xiaoheihe').available, true);
@@ -338,21 +340,38 @@ test('fixed provider registry keeps two ids, fixed aliases, and honest capabilit
     verified: true,
     available: true,
   });
+  assert.deepEqual(publicProviderCapabilities('douyin'), {
+    supportsPrivateMessages: true,
+    supportsQrLogin: true,
+    supportsManualLogin: false,
+    transport: 'stream',
+    verified: true,
+    available: true,
+  });
 });
 
-test('plugin/package version and 300s default with 180..3600 validation', async () => {
+test('plugin/package version and current provider defaults stay aligned', async () => {
   const pkg = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
-  assert.equal(VERSION, '0.4.3');
-  assert.equal(pkg.version, '0.4.3');
+  assert.equal(VERSION, '0.5.0');
+  assert.equal(pkg.version, '0.5.0');
   assert.equal(DEFAULTS.biliDmPollSeconds, 300);
   assert.equal(DEFAULTS.xiaoheiheDmPollSeconds, 300);
   assert.equal(DEFAULTS.xiaoheiheDmEnabled, false);
+  assert.equal(DEFAULTS.douyinDmEnabled, false);
+  assert.equal(DEFAULTS.douyinDmRecoveryIntervalSeconds, 300);
+  assert.equal(DEFAULTS.douyinDmNodePath, '');
   assert.equal(validateConfig({ biliDmPollSeconds: 180 }).biliDmPollSeconds, 180);
   assert.equal(validateConfig({ biliDmPollSeconds: 3600 }).biliDmPollSeconds, 3600);
   assert.equal(validateConfig({ xiaoheiheDmEnabled: true }).xiaoheiheDmEnabled, true);
   assert.equal(validateConfig({ xiaoheiheDmEnabled: false }).xiaoheiheDmEnabled, false);
+  assert.equal(
+    validateConfig({ douyinDmRecoveryIntervalSeconds: 480 }).douyinDmRecoveryIntervalSeconds,
+    480,
+  );
   assert.throws(() => validateConfig({ biliDmPollSeconds: 179 }), /180/);
   assert.throws(() => validateConfig({ biliDmPollSeconds: 3601 }), /3600/);
+  assert.throws(() => validateConfig({ douyinDmRecoveryIntervalSeconds: 179 }), /范围/);
+  assert.throws(() => validateConfig({ douyinDmRecoveryIntervalSeconds: 3601 }), /范围/);
   assert.throws(() => validateConfig({ xiaoheiheDmEnabled: 'true' }), /布尔值/);
 });
 
@@ -695,7 +714,7 @@ test('legacy /解析 私信 remains Bilibili; owner C2C gate is unchanged', asyn
 test('unified and legacy routes share the same runtime service and keep GET snapshots local', async (t) => {
   const env = await fixture(t, { owner: true });
   const list = await env.route('GET', '/dm/providers');
-  assert.deepEqual(list.data.providers.map((item) => item.id), ['bilibili', 'xiaoheihe']);
+  assert.deepEqual(list.data.providers.map((item) => item.id), ['bilibili', 'xiaoheihe', 'douyin']);
   const status = await env.route('GET', '/dm/providers/:provider/status', { params: { provider: 'bilibili' } });
   assert.equal(status.code, 200);
   assert.equal(status.data.provider.id, 'bilibili');

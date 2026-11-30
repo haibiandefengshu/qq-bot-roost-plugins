@@ -32,6 +32,7 @@ export const DEFAULTS = Object.freeze({
   pythonPath: '', ffmpegPath: '', externalCacheRoot: '',
   biliDmEnabled: false, biliDmPollSeconds: 300, biliDmIncludeSystem: false,
   xiaoheiheDmEnabled: false, xiaoheiheDmPollSeconds: 300,
+  douyinDmEnabled: false, douyinDmRecoveryIntervalSeconds: 300, douyinDmNodePath: '',
 });
 
 const NUMBERS = {
@@ -40,6 +41,7 @@ const NUMBERS = {
   dedupeSeconds: [0, 3600], cacheSeconds: [60, 86400], hotComments: [0, 20],
   biliDmPollSeconds: [180, 3600],
   xiaoheiheDmPollSeconds: [180, 3600],
+  douyinDmRecoveryIntervalSeconds: [180, 3600],
 };
 function rawConfigValue(ctx, key) {
   const raw = ctx?.config?.[key];

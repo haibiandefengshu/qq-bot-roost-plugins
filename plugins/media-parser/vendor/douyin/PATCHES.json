@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "upstreamCommit": "f6eee669c39094224e00c6b877e1964d9da4e393",
+  "changed": [
+    {
+      "original": {
+        "path": "research/douyin-im/lib/base/runtime/adapters/frontier-websocket.js",
+        "bytes": 4697,
+        "sha256": "5d948927530e0013ff49122ad4e534017fd653d5ba9348e5e75a46041dcd2156"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/base/runtime/adapters/frontier-websocket.js",
+        "bytes": 4363,
+        "sha256": "96683063fc1814331b518c15a43bd6cc905ee522eb9b6a0c289f798e3f365204"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/desktop/api-connection.js",
+        "bytes": 41049,
+        "sha256": "d8423c3b1ad162ed5cfe0ade68f14359ba49d74f3cdc8a889b83df6e64e793e4"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/desktop/api-connection.js",
+        "bytes": 41115,
+        "sha256": "cc9f296b879569414dc58331b96c7452ce415f9f0fae2e3670548447cca6f1de"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/desktop/device-registration.js",
+        "bytes": 7006,
+        "sha256": "9af1f168a5e770e3516c98575bd29ed0c4e32d62c79600c8949658b51c418b7f"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/desktop/device-registration.js",
+        "bytes": 7067,
+        "sha256": "cd1d7c0c83f2b59b1b62d3e5aaab62b459b7454e8bed8cd07fb4481ad56be5ae"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/sdk/account.js",
+        "bytes": 88862,
+        "sha256": "9d43a93994805933aef832cb8f86ac1213f29951c17fd3b80d91419f2b22087e"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/sdk/account.js",
+        "bytes": 88627,
+        "sha256": "f4a62c7e651ff8d3d64b41b7e812f1e5eb21c39d63140404b83062d888dfaf62"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/sdk/auth/account-auth.js",
+        "bytes": 32521,
+        "sha256": "5c8f60e3c8b18b47754d55e37df1a68aea77ab3badadf1727627bc14f1f360bb"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/sdk/auth/account-auth.js",
+        "bytes": 32446,
+        "sha256": "c4e33674631b6a13d9f7e60f5c70100d094b6f3d0adca107e99037b4302c149d"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/sdk/client.js",
+        "bytes": 7249,
+        "sha256": "6eb6ca952cc2bacf3f6f1b91642a579167fa0c1f8a881500bf8ac2b826a59446"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/sdk/client.js",
+        "bytes": 7281,
+        "sha256": "28399d39ed9e84b54a90d2cb31a586a5ebee4a794530da12d2f888f79cd6435b"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/services/im/transport.js",
+        "bytes": 3006,
+        "sha256": "7a1e346db1af9e3311abf48e1dfde06f7f2dc1bcfa08a017b78bdc1798b22968"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/services/im/transport.js",
+        "bytes": 3084,
+        "sha256": "8ebe0e3efc06da2b2ad98be2fd8e4b45b9e37ea16640527e908be92466a6e019"
+      }
+    },
+    {
+      "original": {
+        "path": "research/douyin-im/lib/services/im/ws-client.js",
+        "bytes": 12919,
+        "sha256": "3ca0f3abd4df88c5ff71c8d65fd19f6d6e458977bb54971e2b0799d03aad73f8"
+      },
+      "delivered": {
+        "path": "source/media-parser/vendor/douyin/services/im/ws-client.js",
+        "bytes": 14534,
+        "sha256": "b6556e20f6ab385f82fe3136635c1ee538268732dff8d323700d395599bcbe7a"
+      }
+    }
+  ],
+  "generated": [
+    {
+      "path": "source/media-parser/vendor/douyin/roost-network.mjs",
+      "bytes": 1294,
+      "sha256": "ccd9c4d8ee2d0d73560c81c52986ac98923ff8bea33f9dfdd15f58699a5a3996",
+      "original": null
+    }
+  ]
+}

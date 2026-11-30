@@ -12,11 +12,12 @@ import { createBiliDmGroupCatalog } from './bili-dm-groups.js';
 import {
   PRIVATE_MESSAGE_PROVIDER_IDS, getPrivateMessageProvider,
   publicProviderCapabilities, resolvePrivateMessageProvider,
+  DOUYIN_FAILURE_CODES, DOUYIN_RUNTIME_REASON_TEXT,
 } from './private-message-providers.js';
 import { createPrivateMessageRequestPolicy } from './private-message-request-policy.js';
 import { ACCEPTANCE_EVENTS } from './dm-acceptance.js';
 
-export const VERSION = '0.4.3';
+export const VERSION = '0.5.0';
 
 export function engineStatus(engine) {
   const status = typeof engine?.status === 'function' ? engine.status() : engine?.status;
@@ -50,11 +51,15 @@ const CONFIG_SCHEMA = {
   biliDmIncludeSystem: { type: 'boolean', default: false, label: '纳入已支持的系统私信' },
   xiaoheiheDmEnabled: { type: 'boolean', default: false, label: '小黑盒私信提醒' },
   xiaoheiheDmPollSeconds: { type: 'number', default: 300, min: 180, max: 3600, label: '小黑盒私信轮询间隔秒' },
+  douyinDmEnabled: { type: 'boolean', default: false, label: '抖音私信提醒' },
+  douyinDmRecoveryIntervalSeconds: { type: 'number', default: 300, min: 180, max: 3600, label: '抖音恢复检查间隔秒' },
+  douyinDmNodePath: { type: 'text', default: '', label: '抖音 Node 运行时路径（可选）' },
 };
 
 const DM_CONFIG_KEYS = Object.freeze([
   'biliDmEnabled', 'biliDmPollSeconds', 'biliDmIncludeSystem',
   'xiaoheiheDmEnabled', 'xiaoheiheDmPollSeconds',
+  'douyinDmEnabled', 'douyinDmRecoveryIntervalSeconds', 'douyinDmNodePath',
 ]);
 const DM_SAFE_TEXT = Object.freeze({
   DM_MODULE_UNAVAILABLE: '私信模块尚未就绪，请等待审核模块载入或查看管理页。',
@@ -99,7 +104,8 @@ const DM_SAFE_TEXT = Object.freeze({
   DM_PROVIDER_UNKNOWN: '未知的私信平台。',
   DM_PROVIDER_UNVERIFIED: '该平台的私信能力和后端状态不满足当前使用条件。',
   DM_PROVIDER_UNAVAILABLE: '该平台的私信模块当前不可用。',
-  DM_ACCEPTANCE_UNSUPPORTED: 'B站当前不提供脱敏验收记录接口；小黑盒可查看验收记录。',
+  DM_LOGIN_UNSUPPORTED: '当前平台不支持该登录方式。',
+  DM_ACCEPTANCE_UNSUPPORTED: 'B站当前不提供脱敏验收记录接口；小黑盒和抖音可查看验收记录。',
   DM_ACCEPTANCE_LIMIT: '验收记录数量必须是 0～100 的整数。',
 });
 const SAFE_LOGIN_STATES = new Set([
@@ -171,6 +177,9 @@ const XHH_FAILURE_CODES = new Set([
 const SAFE_DISCOVERY_PHASES = new Set([
   'idle', 'baseline', 'rescan', 'complete', 'limited', 'gap',
 ]);
+const SAFE_STREAM_CONNECTION_STATES = new Set([
+  'idle', 'connecting', 'online', 'offline', 'recovering', 'challenge', 'error',
+]);
 const ACCEPTANCE_EVENT_FIELDS = Object.freeze([
   'event', 'providerId', 'phase', 'action', 'errorCode', 'httpStatus', 'apiCode',
   'knownBusinessStatus', 'counts', 'bools', 'at', 'serverTime', 'messageHash',
@@ -208,7 +217,7 @@ function dmFailure(code) {
 function dmErrorCode(error) {
   const code = String(error?.code || '');
   if (code.startsWith('DM_')) return DM_SAFE_TEXT[code] ? code : 'DM_ERROR';
-  if (code.startsWith('BILI_') || code.startsWith('XHH_')) return code;
+  if (code.startsWith('BILI_') || code.startsWith('XHH_') || code.startsWith('DY_')) return code;
   return 'DM_ERROR';
 }
 
@@ -220,6 +229,7 @@ function dmErrorText(error, runtime = null) {
     return typeof text === 'string' && text.length <= 120
       ? text : '小黑盒操作失败，请稍后重试或查看验收记录。';
   }
+  if (code.startsWith('DY_')) return dyReasonText(code) || '抖音操作失败，请稍后重试或查看验收记录。';
   return dmText(code);
 }
 
@@ -300,6 +310,14 @@ async function defaultXhhSafeMessages() {
   }
 }
 
+async function defaultDouyinRuntimeFactory(options) {
+  const module = await import('./douyin-runtime.js');
+  if (typeof module.createDouyinRuntime !== 'function') {
+    throw new Error('missing createDouyinRuntime');
+  }
+  return module.createDouyinRuntime(options);
+}
+
 function safeReasonCode(value) {
   const code = String(value ?? '');
   return Object.prototype.hasOwnProperty.call(DM_SAFE_TEXT, code) ? code : '';
@@ -355,6 +373,76 @@ function xhhLoginSafe(runtime, status, includePng = false, sessionVersion = unde
     out.pngDataUrl = value.pngDataUrl;
   }
   return out;
+}
+
+function douyinSafeMessages(runtime) {
+  const value = runtime?.douyinSafeMessages;
+  return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+}
+
+function dyReasonText(code, runtime = null) {
+  if (!code) return '';
+  const injected = douyinSafeMessages(runtime)[code];
+  if (typeof injected === 'string' && injected.length <= 160) return injected;
+  const fixed = DOUYIN_RUNTIME_REASON_TEXT[code];
+  return typeof fixed === 'string' ? fixed : '';
+}
+
+function safeDyReasonCode(runtime, value) {
+  const code = String(value ?? '');
+  if (Object.prototype.hasOwnProperty.call(DM_SAFE_TEXT, code)) return code;
+  if (!DOUYIN_FAILURE_CODES.includes(code)) return '';
+  return Object.prototype.hasOwnProperty.call(DOUYIN_RUNTIME_REASON_TEXT, code)
+    || typeof douyinSafeMessages(runtime)[code] === 'string' ? code : '';
+}
+
+function safeDyReasonText(runtime, code) {
+  if (!code) return '';
+  if (Object.prototype.hasOwnProperty.call(DM_SAFE_TEXT, code)) return dmText(code);
+  return dyReasonText(code, runtime) || dmText('DM_ERROR');
+}
+
+function douyinLoginSafe(runtime, status, includePng = false, sessionVersion = undefined) {
+  const value = status && typeof status === 'object' ? status : {};
+  const rawCode = String(value.errorCode ?? '');
+  const errorCode = (DOUYIN_FAILURE_CODES.includes(rawCode)
+    || SAFE_LOGIN_ERROR_CODES.has(rawCode))
+    && (Object.prototype.hasOwnProperty.call(DOUYIN_RUNTIME_REASON_TEXT, rawCode)
+      || Object.prototype.hasOwnProperty.call(DM_SAFE_TEXT, rawCode)
+      || typeof douyinSafeMessages(runtime)[rawCode] === 'string') ? rawCode : null;
+  const version = safeVersion(sessionVersion ?? value.sessionVersion);
+  const out = {
+    state: SAFE_LOGIN_STATES.has(value.state) ? value.state : 'unavailable',
+    expiresAt: Number.isFinite(value.expiresAt) ? value.expiresAt : null,
+    errorCode,
+    errorSummary: errorCode
+      ? (dyReasonText(errorCode, runtime) || dmText(errorCode) || null) : null,
+    retryAfterMs: Number.isFinite(value.retryAfterMs) ? Math.max(0, value.retryAfterMs) : 0,
+    sessionVersion: version,
+  };
+  if (value.verificationKind === 'qr-mfa' || value.verificationKind === 'other') {
+    out.verificationKind = value.verificationKind;
+    out.verificationAvailable = value.verificationAvailable === true;
+  }
+  if (includePng && typeof value.pngDataUrl === 'string'
+    && value.pngDataUrl.startsWith('data:image/png;base64,')
+    && value.pngDataUrl.length <= 512 * 1024) {
+    out.pngDataUrl = value.pngDataUrl;
+  }
+  return out;
+}
+
+const VERIFICATION_URL_LITERAL_RE = /^http:\/\/127\.0\.0\.1:(\d{1,5})\/\?token=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$/;
+
+function safeLocalVerificationUrl(value) {
+  if (typeof value !== 'string' || !value || value.length > 2048
+    || /[\u0000-\u001f\u007f]/.test(value)) return null;
+  const match = VERIFICATION_URL_LITERAL_RE.exec(value);
+  if (!match) return null;
+  const port = Number(match[1]);
+  if (!Number.isSafeInteger(port) || port < 1024 || port > 65535
+    || String(port) !== match[1]) return null;
+  return value;
 }
 
 function safeShortText(value, max = 120) {
@@ -414,7 +502,7 @@ function safeAcceptanceEvent(runtime, value) {
       continue;
     }
     if (field === 'providerId') {
-      if (item === 'xiaoheihe') out.providerId = item;
+      if (item === 'xiaoheihe' || item === 'douyin') out.providerId = item;
       continue;
     }
     if (['httpStatus', 'apiCode', 'at', 'serverTime', 'attempts', 'sessionVersion'].includes(field)) {
@@ -427,7 +515,7 @@ function safeAcceptanceEvent(runtime, value) {
   return Object.keys(out).length ? out : null;
 }
 
-function safeAcceptanceSnapshot(runtime, value, limit) {
+function safeAcceptanceSnapshot(runtime, value, limit, providerId = 'xiaoheihe') {
   const source = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const list = Array.isArray(value) ? value : Array.isArray(source.events) ? source.events : [];
   const events = [];
@@ -435,12 +523,12 @@ function safeAcceptanceSnapshot(runtime, value, limit) {
     const event = safeAcceptanceEvent(runtime, item);
     if (event) events.push(event);
   }
-  const out = { providerId: 'xiaoheihe', events };
+  const out = { providerId, events };
   for (const field of ACCEPTANCE_META_FIELDS) {
     if (!Object.prototype.hasOwnProperty.call(source, field)) continue;
     const item = source[field];
     if (field === 'providerId') {
-      if (item === 'xiaoheihe') out.providerId = item;
+      if (item === 'xiaoheihe' || item === 'douyin') out.providerId = item;
     } else if (field === 'truncated' || field === 'limited' || field === 'available') {
       if (typeof item === 'boolean') out[field] = item;
     } else if (field === 'diagnostic') {
@@ -744,12 +832,234 @@ function currentXhhStatus(runtime, settings) {
   return model;
 }
 
+function safeNodePath(value) {
+  if (typeof value !== 'string') return '';
+  const text = value.trim();
+  if (!text || text.length > 2048 || /[\0\r\n]/.test(text)) return '';
+  return text;
+}
+
+/**
+ * Douyin is a stream provider. Its public envelope reuses the same bounded
+ * shape as Xiaoheihe but never borrows the Bili session counters and
+ * explicitly stays `unavailable` when the optional runtime is missing. A
+ * missing runtime is a local status, not a page failure.
+ */
+function douyinStatusEnvelope(runtime, settings, raw = null) {
+  const cfg = settings.current();
+  const provider = requireProvider('douyin');
+  const capabilities = publicProviderCapabilities(provider);
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const sessionVersion = safeVersion(
+    source.sessionVersion ?? source.account?.sessionVersion ?? 0,
+  );
+  const accountVersion = safeVersion(
+    source.accountVersion ?? source.account?.version ?? sessionVersion,
+  );
+  const configure = source.config && typeof source.config === 'object' ? source.config : {};
+  const configuredRecovery = Number(
+    configure.recoveryIntervalSeconds ?? configure.pollSeconds
+      ?? cfg.douyinDmRecoveryIntervalSeconds,
+  );
+  const recoveryIntervalSeconds = Number.isFinite(configuredRecovery)
+    && configuredRecovery >= 180 && configuredRecovery <= 3600
+    ? Math.floor(configuredRecovery) : cfg.douyinDmRecoveryIntervalSeconds;
+  const enabled = typeof configure.enabled === 'boolean'
+    ? configure.enabled : cfg.douyinDmEnabled === true;
+  const nodePath = safeNodePath(configure.nodePath ?? cfg.douyinDmNodePath);
+  const rawEffective = source.polling?.effectiveIntervalSeconds
+    ?? source.polling?.effectiveSeconds ?? source.polling?.seconds
+    ?? recoveryIntervalSeconds;
+  const effective = Number.isFinite(rawEffective) && rawEffective > 0
+    ? Math.max(1, Math.floor(rawEffective)) : recoveryIntervalSeconds;
+  const available = runtime.douyin !== null && runtime.douyin !== undefined;
+  const loadReason = DOUYIN_FAILURE_CODES.includes(String(runtime.douyinLoadError))
+    ? String(runtime.douyinLoadError) : 'DY_MODULE_UNAVAILABLE';
+  const login = douyinLoginSafe(runtime,
+    source.login ?? { state: 'unavailable' }, false, sessionVersion);
+  const reasonCode = safeDyReasonCode(runtime,
+    source.reasonCode || (available ? '' : loadReason));
+  const state = DM_STATE_LABELS[source.state]
+    ? source.state : 'unavailable';
+  const accountEpoch = typeof source.accountEpoch === 'string'
+    && /^[0-9a-f-]{8,64}$/i.test(source.accountEpoch) ? source.accountEpoch : null;
+  const account = {
+    loggedIn: source.account?.loggedIn === true,
+    verified: source.account?.verified === true,
+    version: accountVersion,
+  };
+  const binding = {
+    bound: source.binding?.bound === true,
+    mask: safeMask(source.binding?.mask),
+    version: safeCount(source.binding?.version),
+  };
+  const destination = {
+    kind: source.destination?.kind === 'group' ? 'group' : 'c2c',
+    label: source.destination?.kind === 'group'
+      ? (safeShortText(source.destination?.label, 80) || '群目标')
+      : '主人私聊',
+  };
+  const discovery = {
+    phase: SAFE_DISCOVERY_PHASES.has(source.discovery?.phase) ? source.discovery.phase : 'idle',
+    baselineComplete: source.discovery?.baselineComplete === true,
+    pages: safeCount(source.discovery?.pages),
+    sessionCount: safeCount(source.discovery?.sessionCount),
+    gap: source.discovery?.gap === true || Boolean(source.discovery?.gap),
+  };
+  const queue = {
+    unfinished: safeCount(source.queue?.unfinished),
+    pending: safeCount(source.queue?.pending),
+    unknown: safeCount(source.queue?.unknown),
+    failed: safeCount(source.queue?.failed),
+    sent: safeCount(source.queue?.sent),
+    pendingConversations: safeCount(source.queue?.pendingConversations),
+    gapConversations: safeCount(source.queue?.gapConversations),
+  };
+  const requestPolicy = source.requestPolicy && typeof source.requestPolicy === 'object'
+    ? source.requestPolicy : {};
+  const polling = {
+    seconds: effective,
+    effectiveSeconds: effective,
+    requestBudget: Number.isFinite(source.polling?.requestBudget)
+      ? Math.max(1, Math.min(100, Math.floor(source.polling.requestBudget))) : 6,
+    paused: source.polling?.paused === true || requestPolicy.paused === true,
+    pauseReason: safeDyReasonCode(runtime,
+      source.polling?.pauseReason ?? requestPolicy.pauseReason
+        ?? (requestPolicy.paused === true ? requestPolicy.cooldownReason : '')),
+    cooldownReason: safeDyReasonCode(runtime,
+      source.polling?.cooldownReason ?? requestPolicy.cooldownReason),
+    manualRecoveryRequired: source.polling?.manualRecoveryRequired === true
+      || requestPolicy.requiresManualRecovery === true,
+    serverNextAllowedAt: safeOptionalTime(
+      source.polling?.serverNextAllowedAt ?? requestPolicy.serverNextAllowedAt,
+    ),
+    nextAllowedAt: safeOptionalTime(source.polling?.nextAllowedAt ?? requestPolicy.nextAllowedAt),
+  };
+  const connectionSource = source.connection && typeof source.connection === 'object'
+    ? source.connection : {};
+  const connection = {
+    state: SAFE_STREAM_CONNECTION_STATES.has(connectionSource.state)
+      ? connectionSource.state : 'idle',
+    online: connectionSource.online === true,
+    lastMessageAt: safeOptionalTime(connectionSource.lastMessageAt),
+    lastRecoveryAt: safeOptionalTime(connectionSource.lastRecoveryAt),
+    nextReconnectAt: safeOptionalTime(connectionSource.nextReconnectAt),
+  };
+  const preflightSource = source.preflight && typeof source.preflight === 'object'
+    ? source.preflight
+    : source.runtimePreflight && typeof source.runtimePreflight === 'object'
+      ? source.runtimePreflight
+      : source.preflightResult && typeof source.preflightResult === 'object'
+        ? source.preflightResult
+        : {};
+  const preflightCode = safeDyReasonCode(runtime, preflightSource.code);
+  const preflight = {
+    available: Object.keys(preflightSource).length > 0,
+    ok: preflightCode === 'DY_OK' || (preflightSource.ok === true && preflightCode !== ''),
+    code: preflightCode,
+    nodeVersion: safeShortText(preflightSource.nodeVersion ?? preflightSource.node, 40),
+    sqlite: preflightSource.sqlite === true || preflightSource.sqliteAvailable === true,
+    sdk: preflightSource.sdk === true,
+    checkedAt: safeOptionalTime(preflightSource.checkedAt),
+  };
+  const model = {
+    provider: {
+      id: provider.id, label: provider.label,
+      capabilities: { ...capabilities, available: available && capabilities.available === true },
+    },
+    config: {
+      enabled,
+      disabled: !enabled,
+      pollSeconds: recoveryIntervalSeconds,
+      recoveryIntervalSeconds,
+      effectivePollSeconds: effective,
+      includeSystem: false,
+      defaultTarget: 'c2c',
+      nodePath,
+      transport: 'stream',
+    },
+    login,
+    state,
+    reasonCode,
+    reasonText: safeDyReasonText(runtime, reasonCode),
+    lastCheckAt: safeOptionalTime(source.lastCheckAt),
+    lastSuccessAt: safeOptionalTime(source.lastSuccessAt),
+    nextRetryAt: safeOptionalTime(
+      source.nextRetryAt ?? connection.nextReconnectAt ?? requestPolicy.nextAllowedAt,
+    ),
+    account,
+    binding,
+    destination,
+    discovery,
+    queue,
+    polling,
+    connection,
+    preflight,
+    noticePending: source.noticePending === true,
+    available,
+    moduleError: available ? '' : (dyReasonText(loadReason) || dyReasonText('DY_MODULE_UNAVAILABLE')),
+    accountEpoch,
+    sessionVersion,
+    accountVersion,
+    migration: {
+      providerId: 'douyin',
+      complete: true,
+      notice: '抖音使用恢复检查间隔；连接心跳和重连由协议管理，不按该间隔重建连接。',
+    },
+  };
+  model.dm = {
+    available: model.available,
+    enabled: model.config.enabled,
+    state: model.state,
+    reasonCode: model.reasonCode,
+    reasonText: model.reasonText,
+    destination: model.destination,
+    account: model.account,
+    binding: model.binding,
+    discovery: model.discovery,
+    queue: model.queue,
+    polling: model.polling,
+    connection: model.connection,
+    preflight: model.preflight,
+    login: model.login,
+    noticePending: model.noticePending,
+    accountEpoch: model.accountEpoch,
+    sessionVersion: model.sessionVersion,
+    accountVersion: model.accountVersion,
+  };
+  return model;
+}
+
+function currentDouyinStatus(runtime, settings) {
+  let raw = null;
+  try { raw = runtime.douyin?.getStatus?.() ?? null; } catch { raw = null; }
+  return douyinStatusEnvelope(runtime, settings, raw);
+}
+
 function providerSummary(runtime, settings, providerId) {
   const provider = requireProvider(providerId);
   const cfg = settings.current();
   const capabilities = publicProviderCapabilities(provider);
   if (provider.id === 'xiaoheihe') {
     const status = currentXhhStatus(runtime, settings);
+    return {
+      id: provider.id,
+      label: provider.label,
+      enabled: status.config.enabled,
+      status: status.state,
+      statusText: status.config.enabled
+        ? (DM_STATE_LABELS[status.state] || '不可用')
+        : (status.available ? '未启用' : '不可用'),
+      paused: status.polling.paused,
+      accountEpoch: status.accountEpoch,
+      sessionVersion: status.sessionVersion,
+      accountVersion: status.accountVersion,
+      login: status.login,
+      capabilities: { ...capabilities, available: status.available && capabilities.available },
+    };
+  }
+  if (provider.id === 'douyin') {
+    const status = currentDouyinStatus(runtime, settings);
     return {
       id: provider.id,
       label: provider.label,
@@ -793,6 +1103,9 @@ function providerStatus(runtime, settings, providerId) {
   if (provider.id === 'xiaoheihe') {
     const status = currentXhhStatus(runtime, settings);
     return { ...status, migration };
+  }
+  if (provider.id === 'douyin') {
+    return currentDouyinStatus(runtime, settings);
   }
   const dm = buildDmStatus(runtime, settings);
   return {
@@ -870,6 +1183,24 @@ function xhhStatusText(status) {
   return lines.join('\n');
 }
 
+function douyinStatusText(status, prefix = '/') {
+  const login = LOGIN_STATE_LABELS[status.login?.state] || '未开始';
+  const listening = status.config.enabled
+    ? (DM_STATE_LABELS[status.state] || '不可用') : '未启用';
+  const binding = status.binding?.bound ? `已绑定 ${status.binding.mask}` : '未绑定';
+  const lines = [
+    '抖音：私信提醒',
+    `登录：${login}；连接监听：${listening}${status.reasonText ? `（${status.reasonText}）` : ''}`,
+    `接收：${status.destination?.kind === 'group' ? status.destination.label : '主人私聊'}；主人绑定：${binding}`,
+    `待发送 ${status.queue?.unfinished || 0}；待核对 ${status.queue?.pending || 0}；未知 ${status.queue?.unknown || 0}`,
+    `发现：${status.discovery?.phase || 'idle'}${status.discovery?.gap ? '；存在缺口' : ''}；上次成功：${formatTime(status.lastSuccessAt)}`,
+    `恢复检查间隔：${status.config?.recoveryIntervalSeconds || 300} 秒；长连接心跳由协议管理，不按该间隔重建连接。`,
+    status.moduleError ? status.moduleError : '',
+    `下一步：${prefix}解析 私信 抖音 待发 / 领取；二维码登录和状态也可在「解析管理」查看。`,
+  ].filter(Boolean);
+  return lines.join('\n');
+}
+
 function botKey(ctx) {
   return createHash('sha256').update(String(ctx.dataDir)).digest('hex').slice(0, 16);
 }
@@ -913,6 +1244,7 @@ function makeRuntime(ctx, state, {
   engineFactory, delivery, dmModules = null,
   biliClientFactory = createBiliClient, biliLoginFactory = createBiliLogin,
   xhhRuntimeFactory = null, xhhSafeMessages: injectedXhhSafeMessages = null,
+  douyinRuntimeFactory = null, douyinSafeMessages: injectedDouyinSafeMessages = null,
 }) {
   const previous = state.runtime;
   let previousHandoff = Promise.resolve();
@@ -979,6 +1311,8 @@ function makeRuntime(ctx, state, {
     dmGroups: null, cookieUnsubscribe: null, requestPolicy,
     xhh: null, xhhReady: null, xhhLoadError: '', xhhLoading: true,
     xhhSafeMessages: injectedXhhSafeMessages || null,
+    douyin: null, douyinReady: null, douyinLoadError: '', douyinLoading: true,
+    douyinSafeMessages: injectedDouyinSafeMessages || null,
     handoff: null, shutdown: null,
     isActive: () => runtime.active && state.runtime === runtime && state.generation === generation,
     engineReady: () => {
@@ -1024,6 +1358,7 @@ function makeRuntime(ctx, state, {
       // handoff below waits for that settlement and then flushes only when the
       // factory actually produced a runtime.
       try { runtime.xhh?.deactivate?.(); } catch { /* xhh shutdown is best effort */ }
+      try { runtime.douyin?.deactivate?.(); } catch { /* douyin shutdown is best effort */ }
       // The new generation waits for the storage write tail and for the shared
       // policy instance's own drain/commit tail. It does not close the shared
       // policy here: the successor may still need to join a coalesced request.
@@ -1038,11 +1373,16 @@ function makeRuntime(ctx, state, {
         try { runtime.xhh?.deactivate?.(); } catch { /* already aborted */ }
         return runtime.xhh?.flush ? Promise.resolve(runtime.xhh.flush()) : undefined;
       });
+      const douyinDrain = Promise.resolve(runtime.douyinReady).catch(() => {}).then(() => {
+        try { runtime.douyin?.deactivate?.(); } catch { /* already aborted */ }
+        return runtime.douyin?.flush ? Promise.resolve(runtime.douyin.flush()) : undefined;
+      });
       runtime.handoff = Promise.allSettled([
         Promise.resolve().then(() => settings.flush()),
         runtime.dmStore?.flush ? Promise.resolve().then(() => runtime.dmStore.flush()) : Promise.resolve(),
         policyDrain,
         xhhDrain,
+        douyinDrain,
       ]).then(() => {});
       runtime.handoff.catch(() => {});
       runtime.shutdown = Promise.allSettled([runtime.handoff, runtime.queue.flush()]).then(() => {});
@@ -1166,8 +1506,8 @@ function makeRuntime(ctx, state, {
     if (!provider.capabilities.supportsPrivateMessages) {
       throw providerFailure('DM_PROVIDER_UNVERIFIED');
     }
-    // Both providers now expose a verified private-message capability; the
-    // established requirement stays in force for Bilibili and Xiaoheihe alike.
+    // Every registered provider now exposes a verified private-message
+    // capability; require it uniformly for Bilibili, Xiaoheihe and Douyin.
     if (!provider.capabilities.verified) {
       throw providerFailure('DM_PROVIDER_UNVERIFIED');
     }
@@ -1178,6 +1518,11 @@ function makeRuntime(ctx, state, {
     if (!runtime.isActive()) throw dmFailure('DM_STALE');
     return runtime.xhh;
   };
+  runtime.requireDouyin = () => {
+    if (!runtime.douyin) throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+    if (!runtime.isActive()) throw dmFailure('DM_STALE');
+    return runtime.douyin;
+  };
   runtime.xhhResultStatus = (value) => {
     const source = value && typeof value === 'object' ? value : null;
     const looksLikeStatus = source
@@ -1186,6 +1531,15 @@ function makeRuntime(ctx, state, {
       : source?.dm && typeof source.dm === 'object' ? source.dm
         : source?.status;
     return xhhStatusEnvelope(runtime, settings, raw ?? null);
+  };
+  runtime.douyinResultStatus = (value) => {
+    const source = value && typeof value === 'object' ? value : null;
+    const looksLikeStatus = source
+      && (source.config || source.login || source.provider || source.state || source.queue);
+    const raw = looksLikeStatus ? source
+      : source?.dm && typeof source.dm === 'object' ? source.dm
+        : source?.status;
+    return douyinStatusEnvelope(runtime, settings, raw ?? null);
   };
   runtime.providerSaveConfig = async (providerId, body) => {
     const provider = runtime.requireProvider(providerId);
@@ -1228,6 +1582,68 @@ function makeRuntime(ctx, state, {
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       return { ok: true, dm: await runtime.providerStatus(provider.id) };
     }
+    if (provider.id === 'douyin') {
+      const unsupported = Object.keys(source)
+        .filter((key) => !['enabled', 'pollSeconds', 'recoveryIntervalSeconds', 'nodePath'].includes(key));
+      if (unsupported.length) throw providerFailure('DM_CONFIG');
+      if (Object.prototype.hasOwnProperty.call(source, 'enabled')
+        && typeof source.enabled !== 'boolean') throw providerFailure('DM_CONFIG');
+      const intervalKeys = ['pollSeconds', 'recoveryIntervalSeconds'];
+      for (const key of intervalKeys) {
+        if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+        const value = Number(source[key]);
+        if (!Number.isInteger(value) || value < 180 || value > 3600) {
+          throw providerFailure('DM_CONFIG');
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(source, 'nodePath')
+        && (typeof source.nodePath !== 'string'
+          || source.nodePath.length > 2048 || /[\0\r\n]/.test(source.nodePath))) {
+        throw providerFailure('DM_CONFIG');
+      }
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      if (runtime.douyin && typeof runtime.douyin.saveConfig === 'function') {
+        const flat = {};
+        if (Object.prototype.hasOwnProperty.call(source, 'enabled')) flat.enabled = source.enabled;
+        if (Object.prototype.hasOwnProperty.call(source, 'pollSeconds')) {
+          flat.pollSeconds = Math.floor(Number(source.pollSeconds));
+        }
+        if (Object.prototype.hasOwnProperty.call(source, 'recoveryIntervalSeconds')) {
+          flat.recoveryIntervalSeconds = Math.floor(Number(source.recoveryIntervalSeconds));
+        }
+        if (Object.prototype.hasOwnProperty.call(source, 'nodePath')) {
+          flat.nodePath = source.nodePath.trim();
+        }
+        if (Object.keys(flat).length) await runtime.douyin.saveConfig(flat);
+        let state = '';
+        try { state = String(runtime.douyin.getStatus?.()?.state ?? ''); } catch { state = ''; }
+        if (source.enabled === true && typeof runtime.douyin.start === 'function') {
+          if (!state || state === 'disabled' || state === 'unavailable') runtime.douyin.start();
+        } else if (source.enabled === false && typeof runtime.douyin.pause === 'function') {
+          runtime.douyin.pause('DY_DISABLED');
+        }
+      } else {
+        // The optional SDK is missing: the page must still let the operator
+        // record the Node path and recovery interval. Enabling the reminder is
+        // refused until the runtime exists, but a settings-only save is safe.
+        if (source.enabled === true) throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+        const patch = {};
+        if (Object.prototype.hasOwnProperty.call(source, 'enabled')) patch.douyinDmEnabled = false;
+        if (Object.prototype.hasOwnProperty.call(source, 'recoveryIntervalSeconds')) {
+          patch.douyinDmRecoveryIntervalSeconds = Math.floor(Number(source.recoveryIntervalSeconds));
+        } else if (Object.prototype.hasOwnProperty.call(source, 'pollSeconds')) {
+          patch.douyinDmRecoveryIntervalSeconds = Math.floor(Number(source.pollSeconds));
+        }
+        if (Object.prototype.hasOwnProperty.call(source, 'nodePath')) {
+          patch.douyinDmNodePath = source.nodePath.trim();
+        }
+        if (Object.keys(patch).length) {
+          await settings.saveConfig(patch, { guard: () => runtime.isActive() });
+        }
+      }
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return { ok: true, dm: await runtime.providerStatus(provider.id) };
+    }
     const patch = {};
     if (Object.prototype.hasOwnProperty.call(source, 'enabled')) patch.biliDmEnabled = source.enabled;
     if (Object.prototype.hasOwnProperty.call(source, 'pollSeconds')) patch.biliDmPollSeconds = source.pollSeconds;
@@ -1248,6 +1664,16 @@ function makeRuntime(ctx, state, {
       const login = status?.login ?? status;
       return xhhLoginSafe(runtime, login, includePng === true, login?.sessionVersion ?? status?.sessionVersion);
     }
+    if (provider.id === 'douyin') {
+      let status = { state: runtime.douyin ? 'idle' : 'unavailable' };
+      if (runtime.douyin && typeof runtime.douyin.loginStatus === 'function') {
+        status = await runtime.douyin.loginStatus(includePng === true);
+      }
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      const login = status?.login ?? status;
+      return douyinLoginSafe(runtime, login, includePng === true,
+        login?.sessionVersion ?? status?.sessionVersion);
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginStatus(includePng);
   };
@@ -1259,6 +1685,14 @@ function makeRuntime(ctx, state, {
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       const login = result?.login ?? result;
       return xhhLoginSafe(runtime, login, true, login?.sessionVersion ?? result?.sessionVersion);
+    }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.loginStart();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      const login = result?.login ?? result;
+      return douyinLoginSafe(runtime, login, true,
+        login?.sessionVersion ?? result?.sessionVersion);
     }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginStart();
@@ -1272,6 +1706,14 @@ function makeRuntime(ctx, state, {
       const login = result?.login ?? result;
       return xhhLoginSafe(runtime, login, false, login?.sessionVersion ?? result?.sessionVersion);
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.loginCancel();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      const login = result?.login ?? result;
+      return douyinLoginSafe(runtime, login, false,
+        login?.sessionVersion ?? result?.sessionVersion);
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginCancel();
   };
@@ -1284,8 +1726,40 @@ function makeRuntime(ctx, state, {
       const login = result?.login ?? result;
       return xhhLoginSafe(runtime, login, false, login?.sessionVersion ?? result?.sessionVersion);
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.loginInspect();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      const login = result?.login ?? result;
+      return douyinLoginSafe(runtime, login, false,
+        login?.sessionVersion ?? result?.sessionVersion);
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginInspect();
+  };
+  runtime.providerVerificationOpen = async (providerId) => {
+    const provider = runtime.requireProvider(providerId);
+    if (provider.id !== 'douyin') {
+      throw providerFailure('DM_LOGIN_UNSUPPORTED');
+    }
+    const douyin = runtime.requireDouyin();
+    if (typeof douyin.verificationOpen !== 'function') {
+      throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+    }
+    const result = await douyin.verificationOpen();
+    if (!runtime.isActive()) throw dmFailure('DM_STALE');
+    const value = result && typeof result === 'object' ? result : {};
+    const url = safeLocalVerificationUrl(value.url);
+    if (value.verificationKind !== 'qr-mfa'
+      || value.verificationAvailable !== true || !url) {
+      throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+    }
+    return {
+      ok: true,
+      verificationKind: 'qr-mfa',
+      verificationAvailable: true,
+      url,
+    };
   };
   runtime.providerLoginManual = async (providerId, body) => {
     const provider = runtime.requireProvider(providerId);
@@ -1304,6 +1778,11 @@ function makeRuntime(ctx, state, {
         ok: result?.ok === true,
         ...xhhLoginSafe(runtime, login, false, login?.sessionVersion ?? result?.sessionVersion),
       };
+    }
+    if (provider.id === 'douyin') {
+      // The SDK does not expose a verified Cookie/session import
+      // path. QR login is the only supported first-version method.
+      throw providerFailure('DM_LOGIN_UNSUPPORTED');
     }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginManual(body);
@@ -1330,6 +1809,21 @@ function makeRuntime(ctx, state, {
         warning: '已清除本插件保存的小黑盒登录；不会影响其他客户端。',
       };
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.loginLogout();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      const state = result?.login?.state ?? result?.state;
+      return {
+        ok: result?.ok !== false,
+        state: SAFE_LOGIN_STATES.has(state) ? state : 'idle',
+        sessionVersion: safeVersion(result?.login?.sessionVersion ?? result?.sessionVersion),
+        accountEpoch: typeof result?.login?.accountEpoch === 'string'
+          && /^[0-9a-f-]{8,64}$/i.test(result.login.accountEpoch)
+          ? result.login.accountEpoch : null,
+        warning: '已清除本插件保存的抖音登录并暂停提醒；不会影响抖音手机客户端或其他设备。',
+      };
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmLoginLogout();
   };
@@ -1338,6 +1832,12 @@ function makeRuntime(ctx, state, {
     if (provider.id === 'xiaoheihe') {
       const xhh = runtime.requireXhh();
       const result = await xhh.groups();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return result;
+    }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.groups();
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       return result;
     }
@@ -1357,6 +1857,17 @@ function makeRuntime(ctx, state, {
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       return result;
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const source = body && typeof body === 'object' ? body : {};
+      const sendToGroup = source.sendToGroup === true || source.targetKind === 'group' || source.kind === 'group';
+      const result = await douyin.setTarget({
+        targetKind: sendToGroup ? 'group' : 'c2c',
+        groupId: sendToGroup ? String(source.groupId ?? source.target ?? '') : '',
+      });
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return result;
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmSetTarget(body);
   };
@@ -1368,6 +1879,12 @@ function makeRuntime(ctx, state, {
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       return runtime.xhhResultStatus(result);
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.check();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return runtime.douyinResultStatus(result);
+    }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmCheck();
   };
@@ -1378,6 +1895,16 @@ function makeRuntime(ctx, state, {
       const result = await xhh.sendTest();
       if (!runtime.isActive()) throw dmFailure('DM_STALE');
       return { ok: result?.ok !== false, sent: safeCount(result?.sent), dm: runtime.xhhResultStatus(result) };
+    }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.sendTest();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return {
+        ok: result?.ok !== false,
+        sent: safeCount(result?.sent),
+        dm: runtime.douyinResultStatus(result),
+      };
     }
     runtime.requireVerifiedProvider(providerId);
     return runtime.dmSendTest(msg);
@@ -1404,6 +1931,17 @@ function makeRuntime(ctx, state, {
         dm: await runtime.providerStatus(provider.id),
       };
     }
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      const result = await douyin.clearRecovery();
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return {
+        ok: result?.ok !== false,
+        cleared: result?.result?.cleared === true || result?.cleared === true
+          || (result?.ok === true && result?.result === undefined),
+        dm: await runtime.providerStatus(provider.id),
+      };
+    }
     runtime.requireVerifiedProvider(providerId);
     const result = await clearManualRecovery();
     return {
@@ -1414,17 +1952,26 @@ function makeRuntime(ctx, state, {
   };
   runtime.providerAcceptance = async (providerId, options = {}) => {
     const provider = runtime.requireProvider(providerId);
-    if (provider.id !== 'xiaoheihe') {
-      throw providerFailure('DM_ACCEPTANCE_UNSUPPORTED');
-    }
     const limit = parseAcceptanceLimit(options.query ?? options);
-    const xhh = runtime.requireXhh();
-    if (typeof xhh.acceptance !== 'function') {
-      throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+    if (provider.id === 'xiaoheihe') {
+      const xhh = runtime.requireXhh();
+      if (typeof xhh.acceptance !== 'function') {
+        throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+      }
+      const value = await xhh.acceptance({ limit });
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return safeAcceptanceSnapshot(runtime, value, limit, 'xiaoheihe');
     }
-    const value = await xhh.acceptance({ limit });
-    if (!runtime.isActive()) throw dmFailure('DM_STALE');
-    return safeAcceptanceSnapshot(runtime, value, limit);
+    if (provider.id === 'douyin') {
+      const douyin = runtime.requireDouyin();
+      if (typeof douyin.acceptance !== 'function') {
+        throw providerFailure('DM_PROVIDER_UNAVAILABLE');
+      }
+      const value = await douyin.acceptance({ limit });
+      if (!runtime.isActive()) throw dmFailure('DM_STALE');
+      return safeAcceptanceSnapshot(runtime, value, limit, 'douyin');
+    }
+    throw providerFailure('DM_ACCEPTANCE_UNSUPPORTED');
   };
   runtime.dmClearManualRecovery = async () => {
     runtime.requireDm();
@@ -1465,7 +2012,10 @@ function makeRuntime(ctx, state, {
     // The legacy /bili/dm/config route remains Bilibili-only. Xiaoheihe
     // settings are handled by the unified provider route and host config.
     if (Object.prototype.hasOwnProperty.call(patch, 'xiaoheiheDmEnabled')
-      || Object.prototype.hasOwnProperty.call(patch, 'xiaoheiheDmPollSeconds')) {
+      || Object.prototype.hasOwnProperty.call(patch, 'xiaoheiheDmPollSeconds')
+      || Object.prototype.hasOwnProperty.call(patch, 'douyinDmEnabled')
+      || Object.prototype.hasOwnProperty.call(patch, 'douyinDmRecoveryIntervalSeconds')
+      || Object.prototype.hasOwnProperty.call(patch, 'douyinDmNodePath')) {
       throw dmFailure('DM_CONFIG');
     }
     if (patch.biliDmEnabled === true) {
@@ -1650,8 +2200,10 @@ function makeRuntime(ctx, state, {
       `${prefix}解析 私信 平台 查看可用平台与服务状态`,
       `${prefix}解析 私信 B站 绑定｜登录｜状态｜开｜关｜检查｜测试｜恢复｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
       `${prefix}解析 私信 小黑盒 登录｜状态｜检查｜开｜关｜测试｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
+      `${prefix}解析 私信 抖音 登录｜状态｜检查｜开｜关｜恢复｜测试｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
       '首次启用会建立历史基线，不会批量转发旧未读；主动私聊受限时可使用「领取」。',
       '小黑盒按当前可发现范围同步；读取可能影响未读状态，存在缺口时会保留状态提示。',
+      '抖音私信提醒支持扫码登录，不提供 Cookie、密码或短信登录入口；默认关闭。',
     ].join('\n');
     const reply = (text) => runtime.isActive() ? msg?.reply?.(text) : undefined;
     const stillOwner = async () => {
@@ -1782,6 +2334,112 @@ function makeRuntime(ctx, state, {
           if (!runtime.isActive()) return undefined;
           if (!(await stillOwner())) return undefined;
           return reply(result?.warning || '已清除本插件保存的小黑盒登录并暂停提醒；不会影响其他客户端。');
+        }
+        return reply(help());
+      }
+      if (requestedProvider?.id === 'douyin') {
+        if (!sub || ['帮助', 'help', '用法'].includes(sub)) {
+          return reply([
+            '抖音私信提醒（默认关闭）',
+            `${prefix}解析 私信 抖音 登录｜状态｜检查｜开｜关｜恢复｜测试｜待发｜领取｜查看 <编号> [页码]｜退出登录`,
+            '首版仅支持二维码登录，不提供 Cookie、密码或短信登录入口。',
+            `未绑定接收目标时请先发送 ${prefix}解析 私信 绑定；命令仍只在机器人主人普通 QQ 私聊中可用。`,
+          ].join('\n'));
+        }
+        if (sub === '状态') {
+          const status = await runtime.providerStatus('douyin');
+          if (!(await stillOwner())) return undefined;
+          return reply(douyinStatusText(status, prefix));
+        }
+        if (sub === '登录') {
+          const status = await runtime.providerLoginStart('douyin');
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          if (status.pngDataUrl && await sendQrImage(msg, status.pngDataUrl)) {
+            if (!runtime.isActive()) return undefined;
+            return reply('请使用抖音手机客户端扫码并确认。二维码只在本次认证登录中出现；不会在群聊或公开状态中输出。');
+          }
+          if (['starting', 'waiting', 'scanned'].includes(status.state)) {
+            return reply('抖音登录二维码正在生成或等待扫码确认，请稍后发送 状态 查看。');
+          }
+          return reply(`抖音登录未能开始：${status.errorSummary || dyReasonText(status.errorCode) || dmText('DM_PROVIDER_UNAVAILABLE')}`);
+        }
+        if (sub === '开' || sub === '关') {
+          const enabled = sub === '开';
+          await runtime.providerSaveConfig('douyin', { config: { enabled } });
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          return reply(enabled
+            ? '已按你的显式选择启用抖音私信提醒。首次启用建立历史基线，只提醒之后的新私信；读取可能影响未读状态，按当前可发现范围同步。'
+            : '已暂停抖音私信接收和自动投递；登录、绑定与进度保留。');
+        }
+        if (sub === '检查') {
+          const status = await runtime.providerCheck('douyin');
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          return reply(douyinStatusText(status, prefix));
+        }
+        if (sub === '测试') {
+          const result = await runtime.providerSendTest('douyin');
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          return reply(result.sent > 0
+            ? '已向当前绑定目标发送带明确标记的抖音测试通知。'
+            : '测试通知未确认送达，请查看验收记录并确认绑定与主人权限。');
+        }
+        if (sub === '恢复') {
+          const result = await runtime.providerClearManualRecovery('douyin');
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          if (!result.cleared) return reply('当前没有需要人工恢复的抖音冷却状态。');
+          const nextAllowed = result.dm?.polling?.serverNextAllowedAt ?? result.dm?.nextRetryAt ?? null;
+          return reply(nextAllowed
+            ? `已清除抖音人工恢复状态；服务端要求的等待时间仍保留到 ${formatTime(nextAllowed)}，之后只放行一次受控恢复探测。`
+            : '已清除抖音人工恢复状态；下一次检查只放行一次受控恢复探测。');
+        }
+        if (sub === '待发') {
+          const douyin = runtime.requireDouyin();
+          const summary = await douyin.pendingSummary();
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          const pending = safeCount(summary?.pending ?? summary?.unfinished);
+          const unknown = safeCount(summary?.unknown);
+          return reply(`抖音待发送：${pending}；待核对：${unknown}。发送 ${prefix}解析 私信 领取 可主动领取。`);
+        }
+        if (sub === '领取') {
+          const douyin = runtime.requireDouyin();
+          const result = await douyin.claim(msg);
+          if (!runtime.isActive()) return undefined;
+          if (result?.handled === true || Number(result?.sent) > 0) return undefined;
+          if (!(await stillOwner())) return undefined;
+          return reply(`暂无可领取内容或本次额度不足；稍后可再次发送 ${prefix}解析 私信 领取。`);
+        }
+        if (sub === '查看') {
+          const douyin = runtime.requireDouyin();
+          const shortId = String(rest[0] || '').trim();
+          if (!shortId) return reply(`用法：${prefix}解析 私信 抖音 查看 <编号> [页码]`);
+          const pageNumber = Number(rest[1]);
+          const page = Number.isInteger(pageNumber) && pageNumber > 0 ? pageNumber : undefined;
+          const result = await douyin.view(msg, { shortId, page });
+          if (!runtime.isActive()) return undefined;
+          if (result?.handled === true) return undefined;
+          if (!(await stillOwner())) return undefined;
+          if (result?.ok === true && Number(result?.sent) > 0) return undefined;
+          return reply(result?.ok
+            ? `没有可重复查看的内容；编号：${shortId}。`
+            : '未找到保留期内的该编号，或它不属于当前账号。');
+        }
+        if (['退出登录', '退出', 'logout'].includes(sub)) {
+          const douyin = runtime.requireDouyin();
+          const result = await douyin.loginLogout();
+          if (!runtime.isActive()) return undefined;
+          try {
+            await settings.saveConfig({ douyinDmEnabled: false }, { guard: () => runtime.isActive() });
+          } catch { /* credential removal remains authoritative if config save fails */ }
+          try { douyin.pause?.('DY_DISABLED'); } catch { /* logout already invalidated work */ }
+          if (!runtime.isActive()) return undefined;
+          if (!(await stillOwner())) return undefined;
+          return reply(result?.warning || '已清除本插件保存的抖音登录并暂停提醒；不会影响抖音手机客户端或其他设备。');
         }
         return reply(help());
       }
@@ -2033,6 +2691,62 @@ function makeRuntime(ctx, state, {
     return runtime;
   });
   runtime.xhhReady.catch(() => {});
+  const startDouyin = async () => {
+    if (!runtime.isActive()) return;
+    const factory = typeof douyinRuntimeFactory === 'function'
+      ? douyinRuntimeFactory : defaultDouyinRuntimeFactory;
+    const instance = await factory({
+      ctx,
+      settings,
+      requestPolicy,
+      isActive: () => runtime.isActive(),
+      ownerBinding,
+      reserveSend,
+      rateInfo,
+      initialBarrier: previousHandoff,
+      dataDir: ctx.dataDir,
+      robotKey: botKey(ctx),
+      now: Date.now,
+      autoSchedule: true,
+    });
+    if (!instance || typeof instance !== 'object') {
+      throw new Error('douyin runtime factory returned no runtime');
+    }
+    if (!runtime.isActive()) {
+      try { instance.deactivate?.(); } catch { /* late module was already invalid */ }
+      return;
+    }
+    runtime.douyin = instance;
+    if (instance.ready) await instance.ready;
+    if (!runtime.isActive()) {
+      try { instance.deactivate?.(); } catch { /* late activation */ }
+      return;
+    }
+    if (settings.current().douyinDmEnabled === true && typeof instance.start === 'function') {
+      let state = '';
+      try { state = String(instance.getStatus?.()?.state ?? ''); } catch { state = ''; }
+      if (!state || state === 'disabled' || state === 'unavailable') instance.start();
+    }
+  };
+  // The optional Douyin runtime is independent from Bili and Xhh.
+  // A missing SDK or runtime must only turn Douyin into a safe local status and
+  // must never reject the media parser or the two existing DM providers.
+  runtime.douyinReady = runtime.dmReady.then(startDouyin, startDouyin).then(() => {
+    runtime.douyinLoading = false;
+    runtime.douyinLoadError = '';
+    runtime.refresh();
+    return runtime;
+  }).catch((error) => {
+    runtime.douyinLoading = false;
+    if (!runtime.isActive()) return runtime;
+    const rawCode = String(error?.code || '');
+    runtime.douyinLoadError = DOUYIN_FAILURE_CODES.includes(rawCode)
+      ? rawCode : 'DM_PROVIDER_UNAVAILABLE';
+    ctx.logger?.info?.(`抖音接入模块未就绪：${dyReasonText('DY_MODULE_UNAVAILABLE')}`);
+    runtime.refresh();
+    return runtime;
+  });
+  runtime.douyinReady.catch(() => {});
   runtime.ensure = async (repair = false) => {
     await runtime.ready;
     if (!runtime.isActive()) return;
@@ -2182,13 +2896,14 @@ export function createPlugin({
   engineFactory = createEngineHost, delivery = deliver,
   dmModules = null, biliClientFactory = createBiliClient, biliLoginFactory = createBiliLogin,
   xhhRuntimeFactory = null, xhhSafeMessages = null,
+  douyinRuntimeFactory = null, douyinSafeMessages = null,
 } = {}) {
   return {
     id: 'media-parser',
     name: '流媒体聚合解析',
-    version: '0.4.3',
-    description: '自动解析分享链接，可选 B 站与小黑盒私信提醒；默认不调用模型',
-    shortDesc: '31 个平台入口，可选 B 站与小黑盒私信提醒',
+    version: '0.5.0',
+    description: '自动解析分享链接，可选 B 站、小黑盒与抖音私信提醒；默认不调用模型',
+    shortDesc: '31 个平台入口，可选 B 站、小黑盒与抖音私信提醒',
     frameworkVersion: '>=1.1.5',
     supportPlatforms: ['group', 'c2c'],
     priority: 40,
@@ -2198,6 +2913,7 @@ export function createPlugin({
       const runtime = makeRuntime(ctx, ctx.state, {
         engineFactory, delivery, dmModules, biliClientFactory, biliLoginFactory,
         xhhRuntimeFactory, xhhSafeMessages,
+        douyinRuntimeFactory, douyinSafeMessages,
       });
       ctx.command('解析 [链接或操作]', { desc: '手动解析分享链接；状态、平台、私信与群开关', usage: `${ctx.prefix || '/'}解析 <链接> | 状态 | 平台 | 私信 | 开 | 关` }, async (msg) => {
         const args = Array.isArray(msg.args) ? msg.args : [];
@@ -2229,11 +2945,12 @@ export function createPlugin({
         { text: '直接发送受支持的分享链接', desc: '默认不要求 @，私聊也可用；最多三个不同链接' },
         { text: `${ctx.prefix || '/'}解析 状态`, desc: '查看公开状态' },
         { text: `${ctx.prefix || '/'}解析 平台`, desc: '查看平台输出模式' },
-        { text: `${ctx.prefix || '/'}解析 私信`, desc: 'B站私信提醒：主人私聊中绑定、登录、启停、待发与领取' },
+        { text: `${ctx.prefix || '/'}解析 私信`, desc: 'B站/小黑盒/抖音私信：主人私聊中绑定、登录、启停、待发与领取' },
         { text: `${ctx.prefix || '/'}群插件 开|关 media-parser`, desc: '使用宿主的本群插件开关' },
       ]);
       ctx.on('message', (msg) => {
         runtime.dmGroups?.observe(msg);
+        try { runtime.douyin?.observe?.(msg); } catch { /* group catalog is best effort */ }
         return runtime.handle(msg);
       });
       registerPanel(ctx, runtime);
