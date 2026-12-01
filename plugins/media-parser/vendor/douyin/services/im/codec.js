@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import protobuf from 'protobufjs';
+import protobuf from '../../runtime-deps/protobufjs.cjs';
 import { DESKTOP_IM_PROFILE } from './desktop.js';
 const PROTO_PATH = fileURLToPath(new URL('./proto/im.proto', import.meta.url));
 const SDK_VERSION = DESKTOP_IM_PROFILE.version;

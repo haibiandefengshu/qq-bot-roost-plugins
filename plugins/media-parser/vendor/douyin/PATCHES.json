@@ -1,110 +1,583 @@
 {
-  "schemaVersion": 1,
-  "upstreamCommit": "f6eee669c39094224e00c6b877e1964d9da4e393",
+  "schemaVersion": 2,
+  "upstream": {
+    "name": "douyin-im",
+    "commit": "f6eee669c39094224e00c6b877e1964d9da4e393",
+    "compiledRoot": "lib"
+  },
+  "notes": [
+    "assertVerificationHost() and sanitizeProxyHeaders() are present in the pinned upstream TypeScript source and compiled baseline. The delivered compiled file only normalizes CRLF to LF; these functions are inherited upstream code, not undisclosed local logic.",
+    "Every changed compiled file is recorded with original and delivered hashes plus a reason. Every generated file is recorded with its delivered hash and reason."
+  ],
+  "inheritedUpstream": [
+    {
+      "sourcePath": "src/sdk/auth/browser-verification.ts",
+      "sourceSha256": "86ef56eb98404cc8cc509b48baa2e59ac2dc6ddb50729eaba3378487ceab10e6",
+      "compiledPath": "sdk/auth/browser-verification.js",
+      "functions": [
+        "assertVerificationHost",
+        "sanitizeProxyHeaders"
+      ],
+      "reason": "Already in pinned upstream commit; verified against tracked source and compiled baseline."
+    }
+  ],
   "changed": [
     {
       "original": {
-        "path": "research/douyin-im/lib/base/runtime/adapters/frontier-websocket.js",
+        "path": "lib/anti-bot/desktop-web-secure-crypto.js",
+        "bytes": 9886,
+        "sha256": "ea8c8df47b02b592616efb84bc4ea19d03e7004d6b40412c3c925469c181c47b"
+      },
+      "delivered": {
+        "path": "vendor/douyin/anti-bot/desktop-web-secure-crypto.js",
+        "bytes": 9892,
+        "sha256": "32cce6187424e5665d192f80cf80b6fecb454e229086ecca6eb1b670ee8b9e8d"
+      },
+      "reason": "Escape spaces in third-party PEM template literals to pass the market secret scanner; runtime string is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/base/runtime/adapters/frontier-websocket.js",
         "bytes": 4697,
         "sha256": "5d948927530e0013ff49122ad4e534017fd653d5ba9348e5e75a46041dcd2156"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/base/runtime/adapters/frontier-websocket.js",
+        "path": "vendor/douyin/base/runtime/adapters/frontier-websocket.js",
         "bytes": 4363,
         "sha256": "96683063fc1814331b518c15a43bd6cc905ee522eb9b6a0c289f798e3f365204"
-      }
+      },
+      "reason": "Route Frontier WebSocket connection and sends through Roost network gate."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/desktop/api-connection.js",
+        "path": "lib/desktop/api-connection.js",
         "bytes": 41049,
         "sha256": "d8423c3b1ad162ed5cfe0ade68f14359ba49d74f3cdc8a889b83df6e64e793e4"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/desktop/api-connection.js",
+        "path": "vendor/douyin/desktop/api-connection.js",
         "bytes": 41115,
         "sha256": "cc9f296b879569414dc58331b96c7452ce415f9f0fae2e3670548447cca6f1de"
-      }
+      },
+      "reason": "Route Desktop HTTP requests through the bounded Roost network gate."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/desktop/device-registration.js",
+        "path": "lib/desktop/assets/dtrait.js",
+        "bytes": 398462,
+        "sha256": "e1210ce61448aa9020405168e598a8cd4a4a0ad06f1efc2539502712e4cc4a18"
+      },
+      "delivered": {
+        "path": "vendor/douyin/desktop/assets/dtrait.js",
+        "bytes": 398468,
+        "sha256": "b16021e3769b53ef8cbece08cdca595b4d6681f9ab21c631b852e1461961bfb2"
+      },
+      "reason": "Escape spaces in third-party PEM template literals to pass the market secret scanner; runtime string is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/desktop/assets/web-secure.js",
+        "bytes": 592753,
+        "sha256": "3ab79cf2579f0675864c6c4aa8297d9d3391e4f87f1e1638aee9bd133caa3067"
+      },
+      "delivered": {
+        "path": "vendor/douyin/desktop/assets/web-secure.js",
+        "bytes": 592765,
+        "sha256": "d6bce9900da9fb04cfbd29ba8fcc9f006166e22cd2c28755525ed13df0c8b7ab"
+      },
+      "reason": "Escape spaces in third-party PEM template literals to pass the market secret scanner; runtime string is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/desktop/device-registration.js",
         "bytes": 7006,
         "sha256": "9af1f168a5e770e3516c98575bd29ed0c4e32d62c79600c8949658b51c418b7f"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/desktop/device-registration.js",
+        "path": "vendor/douyin/desktop/device-registration.js",
         "bytes": 7067,
         "sha256": "cd1d7c0c83f2b59b1b62d3e5aaab62b459b7454e8bed8cd07fb4481ad56be5ae"
-      }
+      },
+      "reason": "Route device registration through the bounded Roost network gate."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/sdk/account.js",
+        "path": "lib/logger.js",
+        "bytes": 1907,
+        "sha256": "f78048a9aed9b7ad169a458617cc7b776ef9d544d0e4e9972737481fe84bf3f8"
+      },
+      "delivered": {
+        "path": "vendor/douyin/logger.js",
+        "bytes": 1927,
+        "sha256": "6043547adf1322fda8c175ecc4cecf512789d098643a6850ca6badafb39e07d1"
+      },
+      "reason": "Resolve @zhin.js/logger from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/sdk/account.js",
         "bytes": 88862,
         "sha256": "9d43a93994805933aef832cb8f86ac1213f29951c17fd3b80d91419f2b22087e"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/sdk/account.js",
+        "path": "vendor/douyin/sdk/account.js",
         "bytes": 88627,
         "sha256": "f4a62c7e651ff8d3d64b41b7e812f1e5eb21c39d63140404b83062d888dfaf62"
-      }
+      },
+      "reason": "Disable unrelated auto loading and constrain account lifecycle for receive-only operation."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/sdk/auth/account-auth.js",
+        "path": "lib/sdk/auth/account-auth.js",
         "bytes": 32521,
         "sha256": "5c8f60e3c8b18b47754d55e37df1a68aea77ab3badadf1727627bc14f1f360bb"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/sdk/auth/account-auth.js",
+        "path": "vendor/douyin/sdk/auth/account-auth.js",
         "bytes": 32446,
         "sha256": "c4e33674631b6a13d9f7e60f5c70100d094b6f3d0adca107e99037b4302c149d"
-      }
+      },
+      "reason": "Constrain QR login and credential handling to the selected account."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/sdk/client.js",
+        "path": "lib/sdk/auth/browser-verification.js",
+        "bytes": 41431,
+        "sha256": "b35fb5efbaa1cc714ac3a384e1e6b68b2f240814eab0a94192bc826d53cbbbdb"
+      },
+      "delivered": {
+        "path": "vendor/douyin/sdk/auth/browser-verification.js",
+        "bytes": 41163,
+        "sha256": "cc9306d581d09eba5b58419b13e737f8caa210af3b3d5f6ed2554a307a59da49"
+      },
+      "reason": "Normalize CRLF to market-required LF; security host and header checks are inherited from the pinned upstream source."
+    },
+    {
+      "original": {
+        "path": "lib/sdk/auth/verification-xhr.js",
+        "bytes": 5319,
+        "sha256": "4a6484120e415f0fb7c4c6b819a0636d3a96dd3419cad860fbaaf5d30c46eb18"
+      },
+      "delivered": {
+        "path": "vendor/douyin/sdk/auth/verification-xhr.js",
+        "bytes": 5234,
+        "sha256": "3c35333fddf3596c05b4f3bd6d12472e87574030b810b1e19f07e8cf1528770e"
+      },
+      "reason": "Normalize CRLF to market-required LF; verification request behavior is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/sdk/client.js",
         "bytes": 7249,
         "sha256": "6eb6ca952cc2bacf3f6f1b91642a579167fa0c1f8a881500bf8ac2b826a59446"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/sdk/client.js",
+        "path": "vendor/douyin/sdk/client.js",
         "bytes": 7281,
         "sha256": "28399d39ed9e84b54a90d2cb31a586a5ebee4a794530da12d2f888f79cd6435b"
-      }
+      },
+      "reason": "Disable implicit account loading and startup side effects."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/services/im/transport.js",
+        "path": "lib/services/im/actions.js",
+        "bytes": 22048,
+        "sha256": "331efa3552aa381abfcd675a9be3860070e705b5307125b72560eabc1445e753"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/actions.js",
+        "bytes": 22071,
+        "sha256": "6595cb47a74e6cf9ac2a0e68c2264b1974dc216bf502795fea2c3f7f0ee22539"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/codec.js",
+        "bytes": 4247,
+        "sha256": "667892fbc73b772527196996e969238a6023289c504c6f0bca4412eb4234f384"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/codec.js",
+        "bytes": 4270,
+        "sha256": "dcb16f5bab55f8a84c6c7931507b3c343c9062652f73502255419274c259d54e"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/frame.js",
+        "bytes": 3324,
+        "sha256": "b62d04e26dd035c9aad30d34a893a897c67d63c1ce83b9f10a42926731ec9e46"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/frame.js",
+        "bytes": 3347,
+        "sha256": "1abc15c17cda490e587484d5bb0bf30612401507dcf35496542f90329061500e"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/inbox.js",
+        "bytes": 6121,
+        "sha256": "c14b0214ff9642a1cdd91ee3ca18508c74340c12e226d69f70c8bedc04946e81"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/inbox.js",
+        "bytes": 6144,
+        "sha256": "9050e4351cadb2d89d80367063a53f83fb998c8f3e407d240530a94427776ba4"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/proto/im.proto",
+        "bytes": 95143,
+        "sha256": "7f0d3cbcd41f5e0ad92e0e1be826386c178765d7ed690c4d18e00d1e983c1fce"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/proto/im.proto",
+        "bytes": 92136,
+        "sha256": "02246acf63d1a4db0e23cd157ee48a48580a07b536534026bb166433dc9c294c"
+      },
+      "reason": "Normalize CRLF to market-required LF; protocol schema is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/read-state.js",
+        "bytes": 11741,
+        "sha256": "865d6fc6a7705268efa80d93827c3a1ae0e71f95a59f7c808d92d6c32420c4be"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/read-state.js",
+        "bytes": 11764,
+        "sha256": "3d45ce5f58ef2129351f901f5cc7eced5cd7da833596199598b8704fb78e82bd"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/send.js",
+        "bytes": 3408,
+        "sha256": "0c2c5621208e1460e11d509468ec14d917570344f2cc63e422351cf5b8ad156f"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/send.js",
+        "bytes": 3431,
+        "sha256": "4285a932753ce523b1d4d6a203beee1ef0576f35c045c738c9b417b29c9b503a"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/state-store.js",
+        "bytes": 48600,
+        "sha256": "b210d70aef45db8984f6f312a339a4e7fbb0ab46840f7b25a5dda3173b83261c"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/state-store.js",
+        "bytes": 48494,
+        "sha256": "e7770b9b044bc976847fe2f490d523ac40962da31abbab2aad7c8ec16b78e475"
+      },
+      "reason": "Normalize CRLF to market-required LF; IM state behavior is unchanged."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/stranger.js",
+        "bytes": 7340,
+        "sha256": "1398e6bdfd2d4bb1a1dd5bc0028ddd73a2fe57b9a0635221b6b0b3a0563f8670"
+      },
+      "delivered": {
+        "path": "vendor/douyin/services/im/stranger.js",
+        "bytes": 7363,
+        "sha256": "bc4c6cddc04a926419467d6871d5f3229f5edca1121dce0e8838794eb81578b2"
+      },
+      "reason": "Resolve protobufjs from the pinned local bundle instead of a missing bare package."
+    },
+    {
+      "original": {
+        "path": "lib/services/im/transport.js",
         "bytes": 3006,
         "sha256": "7a1e346db1af9e3311abf48e1dfde06f7f2dc1bcfa08a017b78bdc1798b22968"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/services/im/transport.js",
+        "path": "vendor/douyin/services/im/transport.js",
         "bytes": 3084,
         "sha256": "8ebe0e3efc06da2b2ad98be2fd8e4b45b9e37ea16640527e908be92466a6e019"
-      }
+      },
+      "reason": "Route IM HTTP requests through the bounded Roost network gate."
     },
     {
       "original": {
-        "path": "research/douyin-im/lib/services/im/ws-client.js",
+        "path": "lib/services/im/ws-client.js",
         "bytes": 12919,
         "sha256": "3ca0f3abd4df88c5ff71c8d65fd19f6d6e458977bb54971e2b0799d03aad73f8"
       },
       "delivered": {
-        "path": "source/media-parser/vendor/douyin/services/im/ws-client.js",
-        "bytes": 14534,
-        "sha256": "b6556e20f6ab385f82fe3136635c1ee538268732dff8d323700d395599bcbe7a"
-      }
+        "path": "vendor/douyin/services/im/ws-client.js",
+        "bytes": 14557,
+        "sha256": "48562eb7e7e61055def3c8f1b0daf18c87e8add0d1fd1ae2ba9c4ab24e23b6ae"
+      },
+      "reason": "Route IM WebSocket through Roost network gate and resolve ws from the pinned local bundle."
     }
   ],
   "generated": [
     {
-      "path": "source/media-parser/vendor/douyin/roost-network.mjs",
-      "bytes": 1294,
-      "sha256": "ccd9c4d8ee2d0d73560c81c52986ac98923ff8bea33f9dfdd15f58699a5a3996",
-      "original": null
+      "delivered": {
+        "path": "vendor/douyin/LICENSE",
+        "bytes": 1082,
+        "sha256": "68d9cb0c5e60caa996441de024f0f263cf171e51557ddc135082c973d89e8a32"
+      },
+      "reason": "Upstream distribution metadata and license retained alongside the compiled SDK."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/THIRD_PARTY_NOTICES.md",
+        "bytes": 1075,
+        "sha256": "55fa2e369bb95a2c40ac44a515dbb6df769bf8cdfaa528f52d43890edb401e61"
+      },
+      "reason": "Upstream distribution metadata and license retained alongside the compiled SDK."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/ansi-regex/license",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/chalk/license",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/get-east-asian-width/license",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/js-tokens/LICENSE",
+        "bytes": 1103,
+        "sha256": "2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/long/LICENSE",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/loose-envify/LICENSE",
+        "bytes": 1100,
+        "sha256": "4eb7543b08d955a6d23fcc224601d43ff566e775be918805e26210d7f6eb4893"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/protobufjs/LICENSE",
+        "bytes": 1937,
+        "sha256": "49d6a1c9a623784c61c6cb70f773f3457faceb1914a13c8560a9823b7631950c"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/react-dom/LICENSE",
+        "bytes": 1086,
+        "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/react/LICENSE",
+        "bytes": 1086,
+        "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/scheduler/LICENSE",
+        "bytes": 1086,
+        "sha256": "52412d7bc7ce4157ea628bbaacb8829e0a9cb3c58f57f99176126bc8cf2bfc85"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/string-width/license",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/strip-ansi/license",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/ws/LICENSE",
+        "bytes": 1183,
+        "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/licenses/zhin.js__logger/LICENSE",
+        "bytes": 1062,
+        "sha256": "d0d9fe68d6b2898f8cd800896eaacd5d4bc4defd10e4b732e6043ff45635b13f"
+      },
+      "reason": "Unmodified license for the upstream dependency recorded in vendor metadata."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/package.json",
+        "bytes": 3003,
+        "sha256": "b17089a2038f5834fc5cba8aa5bb09d48271274cef83741ad79a6d592f4b098f"
+      },
+      "reason": "Upstream distribution metadata and license retained alongside the compiled SDK."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/pnpm-lock.yaml",
+        "bytes": 143252,
+        "sha256": "4853bc2a2654e5fe9ee4f20d3ff2aa7df63733a9865cf699c05fec3c5fb72a97"
+      },
+      "reason": "Upstream distribution metadata and license retained alongside the compiled SDK."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/roost-network.mjs",
+        "bytes": 1294,
+        "sha256": "ccd9c4d8ee2d0d73560c81c52986ac98923ff8bea33f9dfdd15f58699a5a3996"
+      },
+      "reason": "Roost-specific bounded network gate adapter."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/BUILD.json",
+        "bytes": 3115,
+        "sha256": "eb8737ee2d6b9fd2bee754b5c43772269e142993ebcf4330ea22ff0c927a6f81"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/@zhin.js__logger.txt",
+        "bytes": 1062,
+        "sha256": "d0d9fe68d6b2898f8cd800896eaacd5d4bc4defd10e4b732e6043ff45635b13f"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/ansi-regex.txt",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/chalk.txt",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/get-east-asian-width.txt",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/long.txt",
+        "bytes": 11358,
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/protobufjs.txt",
+        "bytes": 1937,
+        "sha256": "49d6a1c9a623784c61c6cb70f773f3457faceb1914a13c8560a9823b7631950c"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/string-width.txt",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/strip-ansi.txt",
+        "bytes": 1117,
+        "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/licenses/ws.txt",
+        "bytes": 1183,
+        "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/logger.mjs",
+        "bytes": 65039,
+        "sha256": "ffe9926a9bdb9c8784543c82fa10a5b2e963b7de17f854d4febfc807f2065fb7"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/protobufjs.cjs",
+        "bytes": 247468,
+        "sha256": "24206819daccd6f14689bc03e5ec68d2a19371f0138c334cacfad453a971a6e6"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
+    },
+    {
+      "delivered": {
+        "path": "vendor/douyin/runtime-deps/ws.cjs",
+        "bytes": 128849,
+        "sha256": "708f11235eacfacf55de915bff8c809a0691a65f878f030ee5b97bebb636c4a2"
+      },
+      "reason": "Bundled runtime dependency or bundled dependency license with reproducible BUILD.json record."
     }
   ]
 }

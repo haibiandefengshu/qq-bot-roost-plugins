@@ -1,4 +1,4 @@
-import protobuf from 'protobufjs';
+import protobuf from '../../runtime-deps/protobufjs.cjs';
 import { desktopCookieProtoOptions } from './desktop.js';
 import { mapProtoConversationListItem } from './mappers.js';
 import { GroupJoinRequestStatus } from './types.js';

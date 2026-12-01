@@ -6,7 +6,7 @@
 
 ## 当前能力与状态
 
-- 插件版本 `0.5.0`；抖音注册为 `transport: stream`、`supportsQrLogin: true`、`supportsManualLogin: false`、`verified: true`，默认关闭。
+- 插件版本 `0.5.1`；抖音注册为 `transport: stream`、`supportsQrLogin: true`、`supportsManualLogin: false`、`verified: true`，默认关闭。
 - 管理页和 QQ 命令使用显式 `douyin` 分支，不会落入 B 站登录、配置或投递分支。主人可主动发起扫码登录和消息测试；登录与连接状态仍以运行时实际结果为准。
 - 缺少 SDK、Node 或 `node:sqlite` 时只显示抖音运行时不可用；媒体解析、B 站和小黑盒继续工作。运行时不满足时仍可保存 Node 路径和恢复检查间隔。
 - 离线测试只使用假 SDK、假 worker、假网络与假发送接口。自动化结果不代表真实账号登录、真实私信接收或真实 QQ 投递；实际可用性以运行时状态和本地脱敏事件为准。

@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import WebSocket from 'ws';
+import WebSocket from '../../runtime-deps/ws.cjs';
 import { roostConnect, roostGuardWsSend } from '../../roost-network.mjs';
 import { decodeResponseRaw } from './codec.js';
 import { decodeFrame, encodeFrontierAck } from './frame.js';

@@ -72,11 +72,6 @@ test('真实路径检查阻止 junction/symlink 逃逸和 final symlink', async 
   await fs.writeFile(path.join(outside, 'secret.txt'), 'secret');
   const junction = path.join(f.cacheRoot, 'escape');
   await fs.symlink(outside, junction, process.platform === 'win32' ? 'junction' : 'dir');
-  // 部分 Windows Node 版本会静默创建普通目录而不是 junction；那种环境验证不了逃逸，显式跳过。
-  if (!(await fs.lstat(junction)).isSymbolicLink()) {
-    t.skip('运行时没有创建真实目录链接，无法验证逃逸');
-    return;
-  }
   await assert.rejects(validateLocalFile(path.join(junction, 'secret.txt'), { cacheRoot: f.cacheRoot }),
     (error) => error.code === 'unsafe-path');
 });

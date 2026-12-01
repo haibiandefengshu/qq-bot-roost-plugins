@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import protobuf from 'protobufjs';
+import protobuf from '../../runtime-deps/protobufjs.cjs';
 import { decompressLz4Payload } from './lz4.js';
 const PROTO_PATH = fileURLToPath(new URL('./proto/im.proto', import.meta.url));
 let rootPromise;

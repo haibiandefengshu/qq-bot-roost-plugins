@@ -17,7 +17,7 @@ import {
 import { createPrivateMessageRequestPolicy } from './private-message-request-policy.js';
 import { ACCEPTANCE_EVENTS } from './dm-acceptance.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 
 export function engineStatus(engine) {
   const status = typeof engine?.status === 'function' ? engine.status() : engine?.status;
@@ -2901,7 +2901,7 @@ export function createPlugin({
   return {
     id: 'media-parser',
     name: '流媒体聚合解析',
-    version: '0.5.0',
+    version: '0.5.1',
     description: '自动解析分享链接，可选 B 站、小黑盒与抖音私信提醒；默认不调用模型',
     shortDesc: '31 个平台入口，可选 B 站、小黑盒与抖音私信提醒',
     tags: ['视频', '工具'],
