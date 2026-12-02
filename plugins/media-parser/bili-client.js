@@ -17,6 +17,9 @@ const ENDPOINTS = Object.freeze({
   nav: ['api.bilibili.com', '/x/web-interface/nav'],
   sessions: ['api.vc.bilibili.com', '/session_svr/v1/session_svr/get_sessions'],
   messages: ['api.vc.bilibili.com', '/svr_sync/v1/svr_sync/fetch_session_msgs'],
+  interactionLikes: ['api.bilibili.com', '/x/msgfeed/like'],
+  interactionReplies: ['api.bilibili.com', '/x/msgfeed/reply'],
+  interactionFollowers: ['api.bilibili.com', '/x/relation/followers'],
 });
 
 const UNSAFE_KEYS = new Set(['__proto__', 'prototype', 'constructor']);
@@ -291,6 +294,16 @@ function serverTime(headers) {
   return Number.isFinite(at) ? at : null;
 }
 
+function endpointReferer(endpoint, query) {
+  if (endpoint === ENDPOINTS.interactionLikes || endpoint === ENDPOINTS.interactionReplies) {
+    return 'https://message.bilibili.com/';
+  }
+  if (endpoint === ENDPOINTS.interactionFollowers && query.vmid) {
+    return `https://space.bilibili.com/${encodeURIComponent(String(query.vmid))}/`;
+  }
+  return 'https://www.bilibili.com/';
+}
+
 function cancelBody(response) {
   try { response?.body?.cancel?.()?.catch?.(() => {}); } catch { /* ignore */ }
 }
@@ -378,6 +391,73 @@ function requestKeyFor(endpoint, query) {
     .join('&')}`;
 }
 
+function boundedInteger(value, minimum, maximum, fallback) {
+  const number = value === undefined || value === null || value === ''
+    ? fallback : Number(value);
+  if (!Number.isSafeInteger(number) || number < minimum || number > maximum) fail('BILI_RESPONSE');
+  return number;
+}
+
+function interactionTimestamp(value) {
+  const canonical = canonicalCounter(value);
+  if (!canonical || BigInt(canonical) > MAX_SAFE) fail('BILI_RESPONSE');
+  return Number(canonical);
+}
+
+function interactionCursor(value) {
+  if (value === undefined || value === null) return null;
+  if (!isObject(value)) fail('BILI_RESPONSE');
+  const id = canonicalId(value.id);
+  const time = interactionTimestamp(value.time);
+  return { id, time };
+}
+
+function interactionPageCursor(value) {
+  if (value === null) return { cursor: null, isEnd: true };
+  if (!isObject(value)) fail('BILI_RESPONSE');
+  const id = canonicalId(value.id);
+  const time = interactionTimestamp(value.time);
+  let isEnd;
+  if (value.is_end === true || value.is_end === 1) isEnd = true;
+  else if (value.is_end === false || value.is_end === 0) isEnd = false;
+  else fail('BILI_RESPONSE');
+  return {
+    cursor: { id, time },
+    isEnd,
+  };
+}
+
+function hasExplicitPageEnd(value) {
+  return isObject(value) && (value.is_end === true || value.is_end === 1);
+}
+
+function interactionVariantRank(item, timeKey, countKey) {
+  if (!isObject(item)) fail('BILI_RESPONSE');
+  canonicalId(item.id);
+  const time = canonicalCounter(item[timeKey]);
+  const count = canonicalCounter(item[countKey]);
+  if (!time || !count) fail('BILI_RESPONSE');
+  return { time: BigInt(time), count: BigInt(count) };
+}
+
+function mergeInteractionItems(items, timeKey, countKey) {
+  const merged = new Map();
+  for (const item of items) {
+    const rank = interactionVariantRank(item, timeKey, countKey);
+    const key = canonicalId(item.id);
+    const previous = merged.get(key);
+    if (!previous) {
+      merged.set(key, { item, rank });
+      continue;
+    }
+    if (rank.time > previous.rank.time
+      || (rank.time === previous.rank.time && rank.count > previous.rank.count)) {
+      merged.set(key, { item, rank });
+    }
+  }
+  return [...merged.values()].map((entry) => entry.item);
+}
+
 export function createBiliClient({
   fetchImpl = fetch, timeoutMs = 10_000, maxBytes = 2 * 1024 * 1024,
   requestPolicy = null, requestScope = null,
@@ -437,7 +517,7 @@ export function createBiliClient({
     const headers = {
       accept: 'application/json, text/plain, */*',
       'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36',
-      referer: 'https://www.bilibili.com/',
+      referer: endpointReferer(endpoint, query),
       origin: 'https://www.bilibili.com',
     };
     if (cookie) headers.cookie = cookieHeader(cookie);
@@ -539,7 +619,11 @@ export function createBiliClient({
   async function perform(endpoint, options, handler) {
     if (requestPolicy === null) return handler(await requestDirect(endpoint, options));
     const { query = {}, cookie = '' } = options;
-    const kind = endpoint === ENDPOINTS.sessions || endpoint === ENDPOINTS.messages
+    const kind = endpoint === ENDPOINTS.sessions
+      || endpoint === ENDPOINTS.messages
+      || endpoint === ENDPOINTS.interactionLikes
+      || endpoint === ENDPOINTS.interactionReplies
+      || endpoint === ENDPOINTS.interactionFollowers
       ? 'data' : 'control';
     const requestKey = requestKeyFor(endpoint, query);
     const scope = await resolveScope({
@@ -676,6 +760,105 @@ export function createBiliClient({
           minSeqno: data.min_seqno === undefined || data.min_seqno === null ? null : canonicalCounter(data.min_seqno),
           maxSeqno: data.max_seqno === undefined || data.max_seqno === null ? null : canonicalCounter(data.max_seqno),
           eInfos: optionalList(data.e_infos),
+          serverTime: time,
+        };
+      });
+    },
+
+    async interactionLikes(cookie, {
+      cursor = null, signal, expiresAt, workflowId,
+    } = {}) {
+      const required = cookieHeader(cookie);
+      const query = {
+        platform: 'web', build: 0, mobi_app: 'web', web_location: '333.40164',
+      };
+      const normalizedCursor = interactionCursor(cursor);
+      if (normalizedCursor) {
+        query.id = normalizedCursor.id;
+        query.like_time = normalizedCursor.time;
+      }
+      return perform(ENDPOINTS.interactionLikes, {
+        query, cookie: required, signal, expiresAt, workflowId,
+      }, ({ payload, serverTime: time }) => {
+        if (payload.code !== 0) apiFailure(payload);
+        const data = payload.data;
+        if (!isObject(data) || !isObject(data.total)) fail('BILI_RESPONSE');
+        let latestItems = [];
+        if (data.latest !== undefined && data.latest !== null) {
+          if (!isObject(data.latest)) fail('BILI_RESPONSE');
+          if (data.latest.items !== undefined && data.latest.items !== null) {
+            latestItems = pageList(data.latest.items);
+          }
+        }
+        const totalItems = pageList(data.total.items);
+        const cursorValue = interactionPageCursor(data.total.cursor);
+        if (totalItems === null && !hasExplicitPageEnd(data.total.cursor)) fail('BILI_RESPONSE');
+        return {
+          items: mergeInteractionItems([...latestItems, ...(totalItems || [])], 'like_time', 'counts'),
+          cursor: cursorValue.cursor,
+          isEnd: cursorValue.isEnd,
+          serverTime: time,
+        };
+      });
+    },
+
+    async interactionReplies(cookie, {
+      cursor = null, signal, expiresAt, workflowId,
+    } = {}) {
+      const required = cookieHeader(cookie);
+      const query = {
+        platform: 'web', build: 0, mobi_app: 'web', web_location: '333.40164',
+      };
+      const normalizedCursor = interactionCursor(cursor);
+      if (normalizedCursor) {
+        query.id = normalizedCursor.id;
+        query.reply_time = normalizedCursor.time;
+      }
+      return perform(ENDPOINTS.interactionReplies, {
+        query, cookie: required, signal, expiresAt, workflowId,
+      }, ({ payload, serverTime: time }) => {
+        if (payload.code !== 0) apiFailure(payload);
+        const data = payload.data;
+        if (!isObject(data)) fail('BILI_RESPONSE');
+        const items = pageList(data.items);
+        const cursorValue = interactionPageCursor(data.cursor);
+        if (items === null && !hasExplicitPageEnd(data.cursor)) fail('BILI_RESPONSE');
+        return {
+          items: mergeInteractionItems(items || [], 'reply_time', 'counts'),
+          cursor: cursorValue.cursor,
+          isEnd: cursorValue.isEnd,
+          serverTime: time,
+        };
+      });
+    },
+
+    async interactionFollowers(cookie, {
+      accountUid, page = 1, size = 50, signal, expiresAt, workflowId,
+    } = {}) {
+      const required = cookieHeader(cookie);
+      const uid = canonicalId(accountUid);
+      if (uid === '0') fail('BILI_RESPONSE');
+      const pageNumber = boundedInteger(page, 1, 100_000, 1);
+      const pageSize = boundedInteger(size, 1, 50, 50);
+      return perform(ENDPOINTS.interactionFollowers, {
+        query: { vmid: uid, pn: pageNumber, ps: pageSize, order: 'desc' },
+        cookie: required, signal, expiresAt, workflowId,
+      }, ({ payload, serverTime: time }) => {
+        if (payload.code !== 0) apiFailure(payload);
+        const data = payload.data;
+        if (!isObject(data)) fail('BILI_RESPONSE');
+        const list = pageList(data.list);
+        const total = interactionTimestamp(data.total);
+        if (list === null && total !== 0) fail('BILI_RESPONSE');
+        const expected = Math.max(0, Math.min(pageSize, total - (pageNumber - 1) * pageSize));
+        const shortfall = (list || []).length < expected;
+        return {
+          items: list || [],
+          total,
+          page: pageNumber,
+          size: pageSize,
+          isEnd: pageNumber * pageSize >= total && !shortfall,
+          ...(shortfall ? { limited: true, gap: true } : {}),
           serverTime: time,
         };
       });

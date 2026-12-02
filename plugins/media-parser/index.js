@@ -16,8 +16,9 @@ import {
 } from './private-message-providers.js';
 import { createPrivateMessageRequestPolicy } from './private-message-request-policy.js';
 import { ACCEPTANCE_EVENTS } from './dm-acceptance.js';
+import { attachBiliInteraction } from './bili-interaction-integration.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.6.0';
 
 export function engineStatus(engine) {
   const status = typeof engine?.status === 'function' ? engine.status() : engine?.status;
@@ -49,6 +50,11 @@ const CONFIG_SCHEMA = {
   biliDmEnabled: { type: 'boolean', default: false, label: 'B站私信提醒' },
   biliDmPollSeconds: { type: 'number', default: 300, min: 180, max: 3600, label: 'B站私信轮询间隔秒' },
   biliDmIncludeSystem: { type: 'boolean', default: false, label: '纳入已支持的系统私信' },
+  biliLikeNotifyEnabled: { type: 'boolean', default: false, label: 'B站收到的赞提醒' },
+  biliReplyNotifyEnabled: { type: 'boolean', default: false, label: 'B站评论与回复提醒' },
+  biliFollowNotifyEnabled: { type: 'boolean', default: false, label: 'B站新增粉丝提醒' },
+  biliInteractionPollSeconds: { type: 'number', default: 300, min: 180, max: 3600, label: 'B站互动检查间隔秒' },
+  biliFollowerPollSeconds: { type: 'number', default: 600, min: 300, max: 3600, label: 'B站粉丝检查间隔秒' },
   xiaoheiheDmEnabled: { type: 'boolean', default: false, label: '小黑盒私信提醒' },
   xiaoheiheDmPollSeconds: { type: 'number', default: 300, min: 180, max: 3600, label: '小黑盒私信轮询间隔秒' },
   douyinDmEnabled: { type: 'boolean', default: false, label: '抖音私信提醒' },
@@ -1352,6 +1358,7 @@ function makeRuntime(ctx, state, {
       try { runtime.cookieUnsubscribe?.(); } catch { /* cookie subscription cleanup is best effort */ }
       runtime.cookieUnsubscribe = null;
       try { runtime.dm?.deactivate?.(); } catch { /* DM shutdown is best effort */ }
+      try { runtime.interactionStop?.(); } catch { /* interaction state remains isolated */ }
       try { runtime.biliLogin?.deactivate?.(); } catch { /* login shutdown is best effort */ }
       // Abort native Xiaoheihe work immediately, before any queued module
       // initialization can write late. xhhReady may still be pending; the
@@ -1383,6 +1390,7 @@ function makeRuntime(ctx, state, {
         policyDrain,
         xhhDrain,
         douyinDrain,
+        runtime.interactionFlush ? Promise.resolve().then(() => runtime.interactionFlush()) : Promise.resolve(),
       ]).then(() => {});
       runtime.handoff.catch(() => {});
       runtime.shutdown = Promise.allSettled([runtime.handoff, runtime.queue.flush()]).then(() => {});
@@ -1442,6 +1450,9 @@ function makeRuntime(ctx, state, {
     try {
       if (runtime.dm && !runtime.dmFatal) runtime.dm.configChanged?.();
     } catch { /* configuration changes are reflected by the DM status */ }
+    try {
+      Promise.resolve(runtime.interactionConfigChanged?.()).catch(() => {});
+    } catch { /* interaction faults do not stop other providers */ }
   };
   runtime.providerList = () => PRIVATE_MESSAGE_PROVIDER_IDS.map((id) => providerSummary(runtime, settings, id));
   runtime.providerStatus = async (providerId) => {
@@ -2611,6 +2622,10 @@ function makeRuntime(ctx, state, {
     runtime.refresh();
   });
   runtime.dmReady.catch(() => {});
+  attachBiliInteraction({
+    runtime, ctx, robotKey: botKey(ctx), client: dmClient,
+    requestScope: biliRequestScope, initialBarrier: previousHandoff,
+  });
   const ownerBinding = () => {
     try { return runtime.dmStore?.binding?.() ?? {}; } catch { return {}; }
   };
@@ -2901,9 +2916,9 @@ export function createPlugin({
   return {
     id: 'media-parser',
     name: '流媒体聚合解析',
-    version: '0.5.1',
-    description: '自动解析分享链接，可选 B 站、小黑盒与抖音私信提醒；默认不调用模型',
-    shortDesc: '31 个平台入口，可选 B 站、小黑盒与抖音私信提醒',
+    version: '0.6.0',
+    description: '自动解析分享链接，可选 B站互动通知及B站、小黑盒与抖音私信提醒；默认不调用模型',
+    shortDesc: '31 个平台入口，可选私信提醒及B站点赞、回复、粉丝通知',
     tags: ['视频', '工具'],
     frameworkVersion: '>=1.1.5',
     supportPlatforms: ['group', 'c2c'],
@@ -2916,7 +2931,7 @@ export function createPlugin({
         xhhRuntimeFactory, xhhSafeMessages,
         douyinRuntimeFactory, douyinSafeMessages,
       });
-      ctx.command('解析 [链接或操作]', { desc: '手动解析分享链接；状态、平台、私信与群开关', usage: `${ctx.prefix || '/'}解析 <链接> | 状态 | 平台 | 私信 | 开 | 关` }, async (msg) => {
+      ctx.command('解析 [链接或操作]', { desc: '手动解析分享链接；状态、平台、私信、互动通知与群开关', usage: `${ctx.prefix || '/'}解析 <链接> | 状态 | 平台 | 私信 | 通知 | 开 | 关` }, async (msg) => {
         const args = Array.isArray(msg.args) ? msg.args : [];
         const action = String(args[0] ?? '').trim();
         if (!runtime.isActive() || isBotMessage(msg)) return;
@@ -2924,6 +2939,7 @@ export function createPlugin({
           return msg.reply('插件配置读取失败，请管理员检查数据目录中的配置文件。');
         }
         if (action === '私信') return runtime.dmCommand(msg, args.slice(1));
+        if (action === '通知') return runtime.interactionCommand(msg, args.slice(1));
         if (['guild', 'dm'].includes(msg.kind)) return msg.reply('当前发送适配未支持频道或频道私信。');
         if (action === '状态') {
           const status = runtime.publicStatus();
@@ -2947,6 +2963,7 @@ export function createPlugin({
         { text: `${ctx.prefix || '/'}解析 状态`, desc: '查看公开状态' },
         { text: `${ctx.prefix || '/'}解析 平台`, desc: '查看平台输出模式' },
         { text: `${ctx.prefix || '/'}解析 私信`, desc: 'B站/小黑盒/抖音私信：主人私聊中绑定、登录、启停、待发与领取' },
+        { text: `${ctx.prefix || '/'}解析 通知 B站`, desc: '主人私聊管理点赞、回复和粉丝通知；默认关闭，可独立于私信使用' },
         { text: `${ctx.prefix || '/'}群插件 开|关 media-parser`, desc: '使用宿主的本群插件开关' },
       ]);
       ctx.on('message', (msg) => {

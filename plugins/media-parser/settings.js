@@ -31,6 +31,8 @@ export const DEFAULTS = Object.freeze({
   cacheSeconds: 1800, hotComments: 0, translation: false,
   pythonPath: '', ffmpegPath: '', externalCacheRoot: '',
   biliDmEnabled: false, biliDmPollSeconds: 300, biliDmIncludeSystem: false,
+  biliLikeNotifyEnabled: false, biliReplyNotifyEnabled: false, biliFollowNotifyEnabled: false,
+  biliInteractionPollSeconds: 300, biliFollowerPollSeconds: 600,
   xiaoheiheDmEnabled: false, xiaoheiheDmPollSeconds: 300,
   douyinDmEnabled: false, douyinDmRecoveryIntervalSeconds: 300, douyinDmNodePath: '',
 });
@@ -40,6 +42,8 @@ const NUMBERS = {
   concurrency: [1, 8], queueLimit: [0, 100], queueWaitSeconds: [1, 30],
   dedupeSeconds: [0, 3600], cacheSeconds: [60, 86400], hotComments: [0, 20],
   biliDmPollSeconds: [180, 3600],
+  biliInteractionPollSeconds: [180, 3600],
+  biliFollowerPollSeconds: [300, 3600],
   xiaoheiheDmPollSeconds: [180, 3600],
   douyinDmRecoveryIntervalSeconds: [180, 3600],
 };

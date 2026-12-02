@@ -94,7 +94,9 @@ export function registerPanel(ctx, runtime) {
       return result;
     } catch (error) {
       const code = error?.code === 'QUEUE_FULL' ? 429 : error?.code === 'DM_STALE' ? 409 : 400;
-      const message = url.startsWith('/bili/') || url.startsWith('/dm/')
+      const message = url.includes('/notifications/')
+        ? runtime.interactionErrorText?.(error) || '互动功能暂时不可用。'
+        : url.startsWith('/bili/') || url.startsWith('/dm/')
         ? runtime.dmErrorText?.(error) || '私信功能暂时不可用。'
         : runtime.settings.sanitize(error?.message || '操作失败');
       return respond(req, code, { error: message });
@@ -163,6 +165,32 @@ export function registerPanel(ctx, runtime) {
   });
   route('GET', '/boundaries', async () => runtime.boundaries);
   route('GET', '/dm/providers', async () => ({ providers: runtime.providerList() }));
+  // Dedicated Bilibili subfeature. Other providers cannot fall through here.
+  const requireInteraction = async (provider) => {
+    if (provider !== 'bilibili') throw Object.assign(new Error('该平台不支持互动通知'), { code: 'BI_PROVIDER' });
+    await runtime.interactionReady;
+    if (!runtime.isActive()) throw Object.assign(new Error('代次已变化'), { code: 'BI_STALE' });
+  };
+  route('GET', '/dm/providers/:provider/notifications/status', async ({ params }) => {
+    await requireInteraction(params.provider);
+    return runtime.interactionStatus();
+  });
+  route('PUT', '/dm/providers/:provider/notifications/config', async ({ params, body }) => {
+    await requireInteraction(params.provider);
+    return runtime.interactionSaveConfig(body);
+  });
+  route('PUT', '/dm/providers/:provider/notifications/target', async ({ params, body }) => {
+    await requireInteraction(params.provider);
+    return runtime.interactionSetTarget(body);
+  });
+  route('POST', '/dm/providers/:provider/notifications/check', async ({ params }) => {
+    await requireInteraction(params.provider);
+    return runtime.interactionCheck();
+  });
+  route('POST', '/dm/providers/:provider/notifications/test', async ({ params }) => {
+    await requireInteraction(params.provider);
+    return runtime.interactionTest();
+  });
   route('GET', '/dm/providers/:provider/status', async ({ params }) => (
     runtime.providerStatus(params.provider)
   ));
