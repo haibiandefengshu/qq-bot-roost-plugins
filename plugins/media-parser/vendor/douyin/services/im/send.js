@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import protobuf from 'protobufjs';
+import protobuf from '../../runtime-deps/protobufjs.cjs';
 import { normalizeDesktopTextMessageContent, parseSendMessageResponse, } from './content.js';
 import { desktopCookieProtoOptions } from './desktop.js';
 function encodeReference(reference, long) {

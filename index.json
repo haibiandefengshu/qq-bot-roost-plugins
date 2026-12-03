@@ -2,7 +2,7 @@
   "schema": 4,
   "repo": "roost-qq/qq-bot-roost-plugins",
   "branch": "main",
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "plugins": [
     {
       "id": "ai-native",
@@ -410,8 +410,8 @@
     {
       "id": "media-parser",
       "name": "流媒体聚合解析",
-      "version": "0.5.0",
-      "description": "自动解析分享链接，可选 B 站、小黑盒与抖音私信提醒；默认不调用模型",
+      "version": "0.6.0",
+      "description": "自动解析分享链接，可选 B站互动通知及B站、小黑盒与抖音私信提醒；默认不调用模型",
       "tags": [
         "视频",
         "工具"
@@ -419,8 +419,8 @@
       "frameworkVersion": ">=1.1.5",
       "runtime": "node",
       "path": "plugins/media-parser",
-      "sha256": "376fdfed9ccd593d241564e30c0b778ee4d1789cb11cffd482e2af78be86ed94",
-      "sha256_v2": "34c2e6de3fcf37533500d05eb8158dfb4a32e3ca5ae05d4781e182d15beec71a",
+      "sha256": "9f03331258f189fde92fd13ad38bb7380d1696de59e0502cca5c525183b23ca2",
+      "sha256_v2": "f4c3badf83d284ca1734755320a39fab7eb3dc20c7a276ac0b422ebde18a8a4d",
       "verified": "official",
       "commands": [],
       "category": "媒体与内容"

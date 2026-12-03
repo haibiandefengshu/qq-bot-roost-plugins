@@ -1,4 +1,4 @@
-import { ConsoleTransport, DefaultFormatter, LogLevel, Logger, } from '@zhin.js/logger';
+import { ConsoleTransport, DefaultFormatter, LogLevel, Logger, } from './runtime-deps/logger.mjs';
 const DEFAULT_LEVEL = LogLevel.SILENT;
 const knownLoggers = new Set();
 let configuration = {
@@ -52,5 +52,5 @@ export function setLogLevel(level) {
     configuration = { ...configuration, level };
     rootLogger.setLevel(level, true);
 }
-export { LogLevel, Logger } from '@zhin.js/logger';
+export { LogLevel, Logger } from './runtime-deps/logger.mjs';
 //# sourceMappingURL=logger.js.map

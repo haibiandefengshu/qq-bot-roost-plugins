@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "description": "Pinned local dependencies bundled for the Douyin SDK; no package lookup at runtime.",
+  "bundler": {
+    "name": "esbuild",
+    "version": "0.28.0",
+    "platform": "node",
+    "target": "node22"
+  },
+  "bundles": [
+    {
+      "module": "@zhin.js/logger",
+      "output": "runtime-deps/logger.mjs",
+      "bytes": 65039,
+      "sha256": "ffe9926a9bdb9c8784543c82fa10a5b2e963b7de17f854d4febfc807f2065fb7"
+    },
+    {
+      "module": "protobufjs",
+      "output": "runtime-deps/protobufjs.cjs",
+      "bytes": 247468,
+      "sha256": "24206819daccd6f14689bc03e5ec68d2a19371f0138c334cacfad453a971a6e6"
+    },
+    {
+      "module": "ws",
+      "output": "runtime-deps/ws.cjs",
+      "bytes": 128849,
+      "sha256": "708f11235eacfacf55de915bff8c809a0691a65f878f030ee5b97bebb636c4a2"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@zhin.js/logger",
+      "version": "1.1.0",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/@zhin.js__logger.txt",
+      "bytes": 1062,
+      "sha256": "d0d9fe68d6b2898f8cd800896eaacd5d4bc4defd10e4b732e6043ff45635b13f"
+    },
+    {
+      "name": "ansi-regex",
+      "version": "6.3.0",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/ansi-regex.txt",
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "name": "chalk",
+      "version": "5.6.2",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/chalk.txt",
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "name": "get-east-asian-width",
+      "version": "1.6.0",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/get-east-asian-width.txt",
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "name": "long",
+      "version": "5.3.2",
+      "license": "Apache-2.0",
+      "path": "runtime-deps/licenses/long.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "name": "protobufjs",
+      "version": "8.4.2",
+      "license": "BSD-3-Clause",
+      "path": "runtime-deps/licenses/protobufjs.txt",
+      "bytes": 1937,
+      "sha256": "49d6a1c9a623784c61c6cb70f773f3457faceb1914a13c8560a9823b7631950c"
+    },
+    {
+      "name": "string-width",
+      "version": "8.2.2",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/string-width.txt",
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "name": "strip-ansi",
+      "version": "7.2.0",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/strip-ansi.txt",
+      "bytes": 1117,
+      "sha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3"
+    },
+    {
+      "name": "ws",
+      "version": "8.21.3",
+      "license": "MIT",
+      "path": "runtime-deps/licenses/ws.txt",
+      "bytes": 1183,
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+    }
+  ]
+}

@@ -905,11 +905,15 @@ export function createBiliDmDelivery({
     return '';
   }
 
-  async function sendMessageUnlocked(uid, messageKey, { guard } = {}) {
+  async function sendMessageUnlocked(uid, messageKey, { guard, maxSegments = Infinity } = {}) {
     const prepared = await ensureMessageSegments(uid, messageKey, { guard });
     const results = [];
     for (const key of prepared.segments || []) {
       if (disposed) break;
+      if (Number.isFinite(maxSegments) && store.read((state) => (
+        state.accounts[uid]?.segments?.[key]?.state === 'sent'
+      ))) continue;
+      if (results.length >= maxSegments) break;
       const result = await sendActiveSegment(uid, key, { guard });
       results.push(result);
       if (result.state !== 'sent') break;
@@ -1028,7 +1032,7 @@ export function createBiliDmDelivery({
     return { state };
   }
 
-  async function pumpNotificationsUnlocked({ guard } = {}) {
+  async function pumpNotificationsUnlocked({ guard, maxCalls = Infinity } = {}) {
     if (disposed) return { attempted: 0 };
     const snapshot = store.read((state) => {
       const destination = bindingDestination(state.binding);
@@ -1045,6 +1049,7 @@ export function createBiliDmDelivery({
     });
     let attempted = 0;
     for (const key of snapshot.keys) {
+      if (attempted >= maxCalls) break;
       if (disposed || !guardOk(guard)) break;
       const result = await sendNotificationUnlocked(key, { guard });
       if (['sent', 'failed', 'pending', 'unknown'].includes(result.state)) attempted += 1;
@@ -1053,12 +1058,12 @@ export function createBiliDmDelivery({
     return { attempted };
   }
 
-  async function pumpUnlocked({ guard } = {}) {
+  async function pumpUnlocked({ guard, maxCalls = Infinity } = {}) {
     if (disposed) return { attempted: 0 };
     if (store.loadError?.()) return { attempted: 0, errorCode: 'DM_STATE_CORRUPT' };
     await reconcileUnlocked({ guard });
     if (disposed || !guardOk(guard)) return { attempted: 0 };
-    await pumpNotificationsUnlocked({ guard });
+    const notices = await pumpNotificationsUnlocked({ guard, maxCalls });
     if (disposed || !guardOk(guard)) return { attempted: 0 };
     const snapshot = store.read((state) => {
       const uid = state.currentUid;
@@ -1074,10 +1079,11 @@ export function createBiliDmDelivery({
     });
     if (!snapshot.uid || !snapshot.destination?.target) return { attempted: 0 };
     const blocked = new Set();
-    let attempted = 0;
+    let attempted = notices.attempted;
     for (const item of snapshot.messages) {
       if (disposed) break;
       if (attempted >= maxMessages) break;
+      if (attempted >= maxCalls) break;
       if (!guardOk(guard)) break;
       if (blocked.has(item.conversation)) continue;
       const before = store.read((state) => {
@@ -1091,7 +1097,7 @@ export function createBiliDmDelivery({
         blocked.add(item.conversation);
         continue;
       }
-      const results = await sendMessageUnlocked(snapshot.uid, item.key, { guard });
+      const results = await sendMessageUnlocked(snapshot.uid, item.key, { guard, maxSegments: maxCalls - attempted });
       attempted += results.filter((result) => ['sent', 'failed', 'pending', 'unknown'].includes(result.state)).length;
       const after = store.read((state) => {
         const account = state.accounts[snapshot.uid];

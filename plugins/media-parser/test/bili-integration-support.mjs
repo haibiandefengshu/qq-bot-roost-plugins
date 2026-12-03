@@ -42,6 +42,7 @@ export async function biliFixture(t, {
   config = {}, owner = true, isOwnerProvided = true, bindingTarget = 'owner-1',
   ensureUnavailable = false, serviceStatus = {}, loginState = {}, directory,
   groups = {}, ledgerStats = null,
+  interactionNative = false, biliClientOverrides = {},
 } = {}) {
   const dir = directory ?? await fs.mkdtemp(path.join(os.tmpdir(), 'roost-bili-integration-'));
   await fs.mkdir(dir, { recursive: true });
@@ -93,6 +94,13 @@ export async function biliFixture(t, {
     loadError: () => null,
     async ensureAccount() {},
   };
+  if (interactionNative) {
+    store.reserveSendCall = async ({ guard } = {}) => {
+      if (guard && !guard()) throw Object.assign(new Error('stale'), { code: 'DM_STALE' });
+      return { remaining: 1 };
+    };
+    store.rateInfo = () => ({ used: 0, remaining: 2 });
+  }
   const deliveryControl = {
     claimResult: { sent: 1, remaining: 0 },
     testResult: { sent: 1, states: ['sent'] },
@@ -244,6 +252,17 @@ export async function biliFixture(t, {
     registerTool() { throw new Error('model tool must not be registered'); },
   };
   if (isOwnerProvided) ctx.isOwner = async (userId) => Boolean(owner && userId === bindingTarget);
+  if (interactionNative) {
+    calls.interactionPush = [];
+    ctx.push = async (target, text, options) => {
+      calls.interactionPush.push({ target, text, options });
+      const result = { state: 'sent', id: `interaction-${calls.interactionPush.length}` };
+      ledger.set(options.requestId, result);
+      return result;
+    };
+    ctx.reach = { canC2C: () => 'yes', canGroupPush: () => 'yes' };
+    ctx.quotaLeft = () => 5;
+  }
   const plugin = createPlugin({
     engineFactory: () => engine(control),
     delivery: async () => ({ claimed: false, sent: {}, pending: 0, failed: 0, skipped: 0, reasons: [] }),
@@ -252,6 +271,7 @@ export async function biliFixture(t, {
       async nav() { return { mid: '123', uname: '', serverTime: Date.now() }; },
       async sessions() { return { sessions: [], hasMore: false, serverTime: Date.now() }; },
       async messages() { return { messages: [], hasMore: false, minSeqno: null, maxSeqno: null, eInfos: [], serverTime: Date.now() }; },
+      ...biliClientOverrides,
     }),
     biliLoginFactory: () => login,
   });

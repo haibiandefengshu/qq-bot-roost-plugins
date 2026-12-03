@@ -393,6 +393,86 @@ test('partial long message keeps later segments unsent and retries only the immu
   assert.deepEqual(parts.map((segment) => segment.requestId), savedIds);
 });
 
+test('maxCalls one advances a long message without resending completed segments', async () => {
+  const { store, addMessage } = await setup({ maxSends: 10 });
+  const h = host();
+  const delivery = createBiliDmDelivery({ store, ctx: h.ctx });
+  const key = await addMessage(`${'甲'.repeat(2000)}${'乙'.repeat(2000)}`);
+
+  const completed = [];
+  for (let round = 0; round < 10; round += 1) {
+    const callsBefore = h.calls.length;
+    const result = await delivery.pump({ maxCalls: 1 });
+    const parts = segments(store, key);
+    const sent = parts.filter((segment) => segment.state === 'sent');
+    assert.equal(result.attempted, sent.length - completed.length);
+    assert.equal(h.calls.length - callsBefore, result.attempted);
+    assert.equal(result.attempted <= 1, true);
+    for (let index = 0; index < completed.length; index += 1) {
+      assert.equal(sent[index].requestId, completed[index].requestId);
+    }
+    completed.splice(0, completed.length, ...sent);
+    if (parts.every((segment) => segment.state === 'sent')) break;
+  }
+
+  const parts = segments(store, key);
+  assert.equal(parts.length > 2, true);
+  assert.equal(parts.every((segment) => segment.state === 'sent'), true);
+  assert.equal(new Set(parts.map((segment) => segment.requestId)).size, parts.length);
+  assert.deepEqual(
+    h.calls.map((call) => call.options.requestId),
+    parts.map((segment) => segment.requestId),
+  );
+});
+
+test('queued notifications consume the shared maxCalls allowance before DM segments', async () => {
+  const { store, addMessage } = await setup({ maxSends: 10 });
+  const h = host();
+  const binding = store.binding();
+  await store.transaction((draft) => {
+    const id = Number(draft.notificationSeq) + 1;
+    draft.notificationSeq = id;
+    draft.notifications.push({
+      id,
+      key: 'notice-budget-1',
+      target: binding.target,
+      targetKind: draft.binding.notifyKind,
+      bindingVersion: draft.binding.version,
+      body: '【B站私信·状态】正在重试。',
+      requestId: 'notice-budget-request-1',
+      state: 'planned',
+      attempts: 0,
+      createdAt: 1_700_000_000_000,
+      updatedAt: 1_700_000_000_000,
+      nextRetryAt: 0,
+      lastErrorCode: '',
+      sentAt: null,
+    });
+  });
+  const key = await addMessage(`${'甲'.repeat(2000)}${'乙'.repeat(2000)}`);
+  const delivery = createBiliDmDelivery({ store, ctx: h.ctx });
+
+  assert.equal((await delivery.pump({ maxCalls: 1 })).attempted, 1);
+  assert.equal(store.current().notifications[0].state, 'sent');
+  assert.equal(h.calls.length, 1);
+  assert.equal(h.calls[0].options.requestId, 'notice-budget-request-1');
+  assert.equal(segments(store, key).every((segment) => segment.state !== 'sent'), true);
+
+  assert.equal((await delivery.pump({ maxCalls: 1 })).attempted, 1);
+  assert.equal(h.calls.length, 2);
+  let parts = segments(store, key);
+  assert.equal(parts[0].state, 'sent');
+  assert.equal(parts.slice(1).every((segment) => segment.state !== 'sent'), true);
+
+  assert.equal((await delivery.pump({ maxCalls: 1 })).attempted, 1);
+  assert.equal(h.calls.length, 3);
+  parts = segments(store, key);
+  assert.equal(parts[0].state, 'sent');
+  assert.equal(parts[1].state, 'sent');
+  assert.equal(h.calls[1].options.requestId, parts[0].requestId);
+  assert.equal(h.calls[2].options.requestId, parts[1].requestId);
+});
+
 test('autonomous pump and passive claim share one lock and never duplicate a request', async () => {
   const { store, addMessage } = await setup({ maxSends: 10 });
   let release;

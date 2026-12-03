@@ -1,4 +1,4 @@
-import protobuf from 'protobufjs';
+import protobuf from '../../runtime-deps/protobufjs.cjs';
 import { desktopCookieProtoOptions } from './desktop.js';
 import { mapProtoMessage } from './mappers.js';
 const LONG = protobuf.util.Long;
