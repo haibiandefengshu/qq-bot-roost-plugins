@@ -316,7 +316,7 @@ async function waitWorker(dataDir, pid) {
   return await waitFor(async () => {
     const health = await healthCheck({ dataDir, scope: 'panel', timeoutMs: 500 });
     return health?.pid === pid ? health : null;
-  }, { message: `等待 MCP 进程 ${pid} 成为小说 worker 超时` });
+  }, { timeout: 60_000, message: `等待 MCP 进程 ${pid} 成为小说 worker 超时` });
 }
 
 async function panel(dataDir, payload) {
